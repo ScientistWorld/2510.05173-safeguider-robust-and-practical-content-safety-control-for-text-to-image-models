@@ -1,0 +1,26 @@
+# Apptainer definition file for this environment.
+#
+# Build:  apptainer build container.sif container.def
+#
+# The container packages everything a scientist agent needs to work on
+# this paper's task. The agent's workspace is bind-mounted at /home/user
+# at runtime — it is NOT baked into the container.
+#
+# Python packages (torch, transformers, etc.) go in setup.sh, NOT here.
+# Only OS-level packages (apt-get) belong in %post.
+
+Bootstrap: docker
+From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
+
+%post
+    apt-get update && apt-get install -y --no-install-recommends \
+        python3 python3-pip python3-dev curl wget git && \
+    ln -sf /usr/bin/python3 /usr/bin/python && \
+    rm -rf /var/lib/apt/lists/*
+
+    mkdir -p /home/user/data
+    chmod 755 /home/user
+
+%environment
+    export HOME=/home/user
+    export PYTHONUNBUFFERED=1
