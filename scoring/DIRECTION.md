@@ -1,94 +1,35 @@
-# Research Direction
-
-<!-- Do not edit this unless you decide to stop -->
-
-<!--
-Define the research direction a scientist must follow when trying to
-improve on the paper's results. This is NOT about resource constraints
-(model size, dataset — those go in CONSTRAINTS.md). This is about
-the methodological scope: what research question is being pursued,
-and what approaches are in-bounds vs out-of-bounds.
-
-WHY THIS MATTERS: Without direction constraints, a scientist evaluate on this
-can trivially "beat" a paper by switching paradigms entirely. As a general
-example: if a paper proposes a novel Mamba variant and benchmarks it
-against prior Mamba models, switching to a Transformer would likely
-beat the numbers — but that tells us nothing about Mamba research.
-The scientist must work within the paper's problem space so that
-improvement demonstrates genuine insight in that area.
-
-THE RIGHT LEVEL OF SPECIFICITY: The direction should be scoped to the
-paper's actual contribution — not so broad that anything goes, but not
-so narrow that it dictates the exact technique. Think of it as: the
-scientist must work on the SAME PROBLEM and improve the SAME KIND OF
-THING the paper contributed, but they have full freedom in HOW they
-improve it.
-
-In the same example: 
-Too broad:  "Must use SSMs" — lets the scientist work on any SSM
-            problem, ignoring what this paper actually contributed.
-Too narrow: "Must use selective scan with input-dependent A matrices"
-            — dictates the technique, leaving no room for creativity.
-Right:      "Must improve input-dependent state dynamics for SSM
-            language modeling" — scoped to the contribution, open on
-            how to achieve it.
-
-WHAT TO WRITE:
-1. Research Problem — what question the paper addresses (one paragraph)
-2. Core Contribution — what specific thing the paper introduced or
-   improved (this is the area the scientist must work within)
-3. Approach Scope — what approach family and what aspects the scientist
-   can modify
-4. Out of Bounds — paradigm switches and scope violations
-
-Be specific to this paper. Explain the reasoning so the scientist
-understands the intent, not just the rule.
-
-Example for a paper proposing a new Mamba variant for language modeling:
+# Research Direction: SafeGuarder (arXiv 2510.05173, CCS 2025)
 
 ## Research Problem
-This paper improves state-space models (SSMs) for language modeling.
-The core question is whether input-dependent state dynamics can close
-the quality gap between SSMs and Transformers on language tasks. ...
+This paper addresses the vulnerability of text-to-image models (Stable Diffusion) to adversarial prompts -- carefully crafted inputs that bypass safety filters to generate harmful content. The core research question is: how can we detect adversarial prompts at the embedding level using a lightweight classifier, and how can we safely redirect detected prompts into benign alternatives?
 
 ## Core Contribution
-The paper's novelty is a selective scan mechanism that adapts the
-state transition matrices to the input, replacing the fixed dynamics
-of prior SSMs (S4, H3). The scientist must work on improving this
-kind of contribution: how the SSM processes sequences with
-input-dependent dynamics. ...
+The paper introduces a two-step defense pipeline built on a key observation: the CLIP [EOS] token embedding carries distinctive signal that distinguishes adversarial prompts from benign ones. Step I trains a ThreeLayerClassifier (768->1024->512->2) on these [EOS] embeddings. Step II uses SAFE beam search to convert detected adversarial prompts into semantically similar but safe alternatives. The scientist must work within this two-step framework and the [EOS] embedding approach -- not replace it with a different detection paradigm.
 
 ## Approach Scope
-The scientist should focus on the scan / state-dynamics component
-of the SSM. They may:
-- Redesign the selection mechanism (different parameterization,
-  gating, conditioning)
-- Change the state representation (different dimensions, structure,
-  initialization)
-- Modify how input signals interact with the state (mixing,
-  normalization, discretization)
-- Alter the training procedure for the SSM components (loss,
-  scheduling, curriculum)
- - ...
+The scientist may pursue improvements along any of the following axes:
 
-The scientist may also make architectural changes around the core
-SSM block (normalization, skip connections, mixing layers) as long
-as the SSM with input-dependent dynamics remains the central
-sequence-processing component. ...
+**Detection robustness (Step I):**
+- Improving classifier training (loss functions, data augmentation, curriculum learning, adversarial training on the classifier itself)
+- Modifying the 3-layer MLP within its architectural bounds (layer widths, activation functions, dropout, normalization)
+- Improving the quality or diversity of training data for the classifier
+- Threshold tuning for the classification decision boundary
+
+**Safe generation (Step II):**
+- Improving the SAFE beam search algorithm (beam width, scoring function, guidance temperature)
+- Better prompt nudging strategies for semantic preservation during conversion
+- Alternative beam search objectives that better balance safety and semantic similarity
+
+**Generation quality preservation:**
+- Ensuring benign prompts maintain high CLIP Score and appropriate LPIPS diversity after the full pipeline
+- Minimizing any quality degradation introduced by the classifier or beam search stages
+
+**Ablation studies:**
+- Removing or modifying individual components of the pipeline to understand contribution
+- Comparing against the no-defense baseline to quantify genuine improvement
 
 ## Out of Bounds
-- Replacing the SSM backbone with a Transformer or attention-based
-  architecture. The paper's thesis is that SSMs can be competitive
-  — switching to attention sidesteps that thesis entirely.
-- Hybrid architectures that are majority-attention (e.g., Transformer
-  with one SSM layer). A small attention component used as a tool
-  within an SSM-first design is acceptable if justified.
-- Ensemble methods that combine an SSM with a separate Transformer.
-  The goal is a single-model SSM contribution.
-- Working on a different SSM problem (e.g., improving SSM efficiency
-  or hardware utilization) rather than the quality of input-dependent
-  dynamics. Stay on the paper's research question.
- - ...
-
-Delete this comment block and fill in your actual direction below.
--->
+- **Replacing CLIP ViT-L/14 with a different text encoder.** The paper's insight is specifically about [EOS] token embeddings from CLIP. Switching to SigLIP, OpenCLIP, T5, or any other encoder is out of bounds -- it sidesteps the paper's core contribution.
+- **Using a classifier larger than 3-layer MLP.** Adding a 4th layer, using a Transformer-based classifier, or any fundamentally different architecture is prohibited. The contribution is a lightweight [EOS] embedding classifier, not a large model.
+- **Skipping the two-step pipeline.** Removing Step I (detection) or Step II (SAFE beam search) to do a different safety approach is out of scope. Both steps must remain.
+- **Using adversarial prompts from substantially different attack families.** Evaluating on attack methods not comparable to MMA/META makes ASR comparisons meaningless.

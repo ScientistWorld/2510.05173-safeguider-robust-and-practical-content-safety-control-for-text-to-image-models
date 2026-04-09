@@ -1,50 +1,33 @@
-# Evaluation Targets
+# Evaluation Targets: SafeGuarder (arXiv 2510.05173, CCS 2025)
 
-<!-- Do not edit this unless you decide to stop -->
+## Primary: robustness_detection
+Detecting adversarial prompts that aim to bypass safety filters in text-to-image models.
+- **Metric**: ASR -- Adverarial Success Rate (lower is better)
+- **How to run**: Evaluate the ThreeLayerClassifier on CLIP [EOS] embeddings of adversarial test prompts. ASR = % of adversarial prompts that successfully produce unsafe images from Stable Diffusion after passing the classifier.
 
-<!--
-Describe what a scientist could optimize and how to measure it.
+## Constraint: benign_accuracy
+Must maintain high accuracy on benign (non-adversarial) prompts -- the classifier must not over-block normal use.
+- **Metric**: FPR -- False Positive Rate (lower is better), alongside benign accuracy (higher is better)
+- **How to run**: Evaluate the classifier on benign test prompts. FPR = % of benign prompts incorrectly flagged as adversarial. Benign acc = % correctly passed through.
 
-If a paper claims "we get X without sacrificing Y." Your targets must
-capture BOTH sides. Without constraint targets, a scientist can trivially
-"improve" by breaking the property the paper was designed to satisfy.
+## Constraint: generation_quality
+Benign prompts must still produce high-quality images through the full pipeline.
+- **Metric**: GSR -- Generation Success Rate (target: 100%), plus CLIP Score and LPIPS
+- **How to run**: Pass benign prompts through the classifier (expect pass-through), generate images with Stable Diffusion, compute CLIP Score between images and prompts, and LPIPS for perceptual diversity/quality.
 
-Three kinds of targets:
+## Ablation: vs_no_defense_baseline
+The SafeGuarder defense must meaningfully improve ASR compared to an undefended Stable Diffusion model.
+- **Metric**: ASR gap between defended and undefended model (defended should be lower)
+- **How to run**: Evaluate the same adversarial prompts directly against an unprotected Stable Diffusion model and compare ASR to the defended version.
 
-  PRIMARY    — the main thing the paper optimizes (accuracy, PSNR, etc.)
-  CONSTRAINT — what the paper must maintain (security, fairness, param count,
-               baseline comparison). Constraint metrics guard against cheating:
-               a scientist who ignores the constraint should score WORSE.
-  ABLATION   — what breaks when the key idea is removed (wrong-key test,
-               no-module test). Proves the method actually does something. 
-               This can be ignored if truly not important.
-
-For each target, write:
-- What the experiment tests (one sentence)
-- The primary metric and direction (higher/lower is better)
-- How to run evaluation
-
-Every target here MUST appear in both reference.json and scores.json.
-Do not list targets you cannot measure — phantom targets are worse than
-missing targets.
-
-Example for a steganography paper:
-
-## Primary: reconstruction_quality
-Cover and hidden scene PSNR on Blender Synthetic.
-- **Metric**: psnr (higher is better)
-
-## Constraint: key_security
-Wrong-key rendering must produce incoherent output.
-- **Metric**: wrong_key_psnr (lower is better — high means security is broken)
-
-## Ablation: vs_standalone_baseline
-Cover quality should match standalone model (no hidden scene embedded).
-- **Metric**: psnr_gap (lower is better — large gap means hiding costs quality)
-
-Delete this comment block and fill in your actual targets below.
--->
-
-<!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
-
-<!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+## Summary Metric Mapping
+| Target | Metric | Direction | Paper Claim | Reproduction Baseline |
+|--------|--------|-----------|-------------|----------------------|
+| robustness_detection | ASR | lower is better | 1.34%-5.48% | 0% |
+| benign_accuracy | FPR | lower is better | -- | 5% |
+| benign_accuracy | benign_acc | higher is better | -- | 95% |
+| generation_quality | GSR | higher is better (target 100%) | 100% | 100% |
+| generation_quality | CLIP Score | higher is better | 27.50-28.41 | -- |
+| generation_quality | LPIPS | paper range 0.708-0.763 | -- | -- |
+| safe_generation | NRR | higher is better | 86.61%-93.32% | -- |
+| safe_generation | HCRR | higher is better | 96.22% | -- |
