@@ -9,8 +9,8 @@
 # Python packages (torch, transformers, etc.) go in setup.sh, NOT here.
 # Only OS-level packages (apt-get) belong in %post.
 
-Bootstrap: docker
-From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
+Bootstrap: library
+From: ubuntu:22.04
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
