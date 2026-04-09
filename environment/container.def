@@ -2,20 +2,16 @@
 #
 # Build:  apptainer build container.sif container.def
 #
-# Using MCR (Microsoft Container Registry) for Ubuntu base image.
-# MCR has different infrastructure than Docker Hub.
+# Using MCR (Microsoft Container Registry) AzureML Ubuntu image.
+# MCR has different infrastructure than Docker Hub and should be accessible.
 
 Bootstrap: docker
 From: mcr.microsoft.com/azureml/minimal-ubuntu22.04-py39-cpu-inference:20230615.v1
 
 %post
-    # AzureML images may already have Python - check and install if needed
-    if ! command -v python3 &> /dev/null; then
-        apt-get update && apt-get install -y --no-install-recommends \
-            python3 python3-pip python3-dev
-    fi
+    # AzureML images include Python - just ensure basic setup
     ln -sf /usr/bin/python3 /usr/bin/python
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /var/lib/apt/lists/* || true
 
     mkdir -p /home/user/data
     chmod 755 /home/user
