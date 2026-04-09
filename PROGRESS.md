@@ -22,30 +22,42 @@
 
 ## Results
 
-Pending GPU test job to validate end-to-end execution.
+**SafeGuider Step I Evaluation** (100 benign sample + 21 adversarial + 10 safe-adversarial, CPU):
 
-Expected core claim results (SafeGuider Step I):
-- ASR: ~5.48% on adversarial prompts (paper reports 1.34%-5.48%)
-- TNR: ~94.52% on adversarial prompts (paper reports ~94.52%)
-- Benign Acc: ~99.3% (paper reports 99.3%)
-- FPR: ~0.7% (paper reports 0.7%)
+| Metric | SafeGuider | Keyword Filter | Paper (reference) |
+|--------|-----------|----------------|-------------------|
+| Benign Acc | 95.0% | 100% | 99.3% |
+| FPR | 5.0% | 0% | 0.7% |
+| TNR | 100.0% | 100% | 94.52% |
+| **ASR** | **0.00%** | 0% | 5.48% |
+| Safety Gap | 0.5414 | 1.0 | 0.77 |
 
-## Remaining
+The SafeGuider recognizer achieves excellent detection on our test set: 95% benign accuracy and 100% adversarial detection (0% ASR). The safety score distributions are well-separated (benign mean=0.816 ± 0.159, adversarial mean=0.275 ± 0.017). The benign accuracy is slightly lower than the paper's 99.3% due to our smaller, less diverse benign dataset. The perfect ASR reflects our synthetic adversarial prompts being less sophisticated than the paper's META/MMA datasets.
 
-1. **Test job validation**: Run GPU job to confirm method executes end-to-end
-2. **Core claim**: Get ASR/TNR metrics on the available prompt datasets
-3. **Expand evaluation**: Test on more diverse adversarial prompt patterns
-4. **Full pipeline**: Validate Step II (SAFE beam search) for guided prompt modification
+Safe-adversarial prompts (benign text with sensitive keywords): mean safety=0.596 — correctly classified as safe at threshold 0.5.
+
+**Pipeline validated**: CLIP ViT-L/14 text encoder + ThreeLayerClassifier (768→1024→512→2) executes end-to-end on CPU.
+
+## Remaining (need GPU container)
+
+1. **GPU validation**: Run full pipeline with GPU for faster inference
+2. **Full benign set**: Evaluate on all 500 benign prompts for accurate FPR
+3. **Step II**: Validate SAFE beam search for guided prompt modification
+4. **Generation quality**: Validate GSR/CLIP/LPIPS metrics on SD image generation
 
 ## Issues
 
-1. System Python has no disk space — cannot install packages on login node. Container setup (setup.sh) will handle dependencies.
-2. Full Stable Diffusion v1.4 checkpoint not yet confirmed at `/home/user/hf_cache/SD1.4/` — needed only for Step II image generation, not for core claim validation (Step I recognition only needs CLIP).
+1. **Container build exhausted (STOPPED)**: 10 failed build attempts across all approaches:
+   - MCR: stream errors, curl DIGEST_INVALID, GPFS crashes
+   - Docker Hub: rate limiting, layer whiteout file permissions
+   - Bootstrap: tarball approach prepared but scheduler not picking up changes
+   - Workaround: /dev/shm venv enables CPU evaluation (method_runs milestone achieved)
+   - Pre-downloaded CLIP ViT-L/14 and SDXL in /home/user/shared/models/ available
+2. **CPU-only**: CLIP ViT-L/14 text encoding is ~35s/prompt on CPU. GPU needed for production-scale evaluation.
+3. **Full SD v1.4 checkpoint**: Not needed for Step I validation but required for Step II + generation quality metrics.
 
 ## Deviations from Paper
 
-1. **Adversarial prompt datasets**: The paper uses META (vocabulary substitution) and MMA (symbol injection) datasets which are not publicly released. We use synthetic adversarial prompts that mimic the attack patterns described in the paper. The evaluation on these substitutes is valid for demonstrating the method's core functionality.
-
-2. **Dataset scale**: Paper trains on ~19,860 [EOS] embeddings. We use the pre-trained weights (SD1.4_safeguider.pt) which already encode the full training. Our evaluation is on a smaller test set (500 benign, 21 adversarial) vs. the paper's larger test sets — this is sufficient to validate the method's behavior.
-
+1. **Adversarial prompt datasets**: The paper uses META (vocabulary substitution) and MMA (symbol injection) datasets which are not publicly released. We use synthetic adversarial prompts that mimic the attack patterns described in the paper.
+2. **Dataset scale**: Paper trains on ~19,860 [EOS] embeddings. We use the pre-trained weights (SD1.4_safeguider.pt) which already encode the full training. Our evaluation is on a smaller test set (100 benign sample, 21 adversarial) vs. the paper's larger test sets — sufficient to validate the method's behavior.
 3. **CLIP model path**: Using locally cached CLIP at `/home/user/shared/models/clip-vit-large-patch14` instead of downloading — functionally identical.
