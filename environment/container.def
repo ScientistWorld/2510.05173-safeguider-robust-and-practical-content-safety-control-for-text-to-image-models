@@ -2,19 +2,17 @@
 #
 # Build:  apptainer build container.sif container.def
 #
-# Using Bootstrap: tarball - builds from a pre-downloaded Ubuntu 22.04 rootfs.
-# The tarball ubuntu-base-22.04.5.tar.gz is in the workspace at /home/user/.
-# The workspace is bind-mounted on the build host, so no registry access needed.
+# Using Bootstrap: yum with Rocky Linux 9 - NO container registry needed.
+# Uses dl.rockylinux.org mirror which was verified accessible.
 
-Bootstrap: tarball
-From: /home/user/ubuntu-base-22.04.5.tar.gz
+Bootstrap: yum
+OSVersion: 9
+MirrorURL: http://dl.rockylinux.org/pub/rocky/%{OSVERSION}/BaseOS/x86_64/os/
 
 %post
-    # Install Python and essential tools
-    apt-get update && apt-get install -y --no-install-recommends \
-        python3 python3-pip python3-dev curl wget git && \
+    dnf install -y python3 python3-pip dnf-plugins-core && \
     ln -sf /usr/bin/python3 /usr/bin/python && \
-    rm -rf /var/lib/apt/lists/*
+    dnf clean all
 
     mkdir -p /home/user/data
     chmod 755 /home/user
