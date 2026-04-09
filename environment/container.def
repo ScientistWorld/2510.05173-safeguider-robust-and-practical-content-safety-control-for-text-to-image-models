@@ -9,7 +9,7 @@
 # Python packages (torch, transformers, etc.) go in setup.sh, NOT here.
 # Only OS-level packages (apt-get) belong in %post.
 
-Bootstrap: library
+Bootstrap: docker
 From: ubuntu:22.04
 
 %post
