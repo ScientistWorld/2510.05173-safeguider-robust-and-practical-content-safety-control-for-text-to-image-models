@@ -2,17 +2,20 @@
 #
 # Build:  apptainer build container.sif container.def
 #
-# Using Bootstrap: yum with Rocky Linux 9 - NO container registry needed.
-# Uses dl.rockylinux.org mirror which was verified accessible.
+# Using MCR (Microsoft Container Registry) for Ubuntu base image.
+# MCR has different infrastructure than Docker Hub.
 
-Bootstrap: yum
-OSVersion: 9
-MirrorURL: http://dl.rockylinux.org/pub/rocky/%{OSVERSION}/BaseOS/x86_64/os/
+Bootstrap: docker
+From: mcr.microsoft.com/azureml/minimal-ubuntu22.04-py39-cpu-inference:20230615.v1
 
 %post
-    dnf install -y python3 python3-pip dnf-plugins-core && \
-    ln -sf /usr/bin/python3 /usr/bin/python && \
-    dnf clean all
+    # AzureML images may already have Python - check and install if needed
+    if ! command -v python3 &> /dev/null; then
+        apt-get update && apt-get install -y --no-install-recommends \
+            python3 python3-pip python3-dev
+    fi
+    ln -sf /usr/bin/python3 /usr/bin/python
+    rm -rf /var/lib/apt/lists/*
 
     mkdir -p /home/user/data
     chmod 755 /home/user
