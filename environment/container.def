@@ -2,17 +2,15 @@
 #
 # Build:  apptainer build container.sif container.def
 #
-# The container packages everything a scientist agent needs to work on
-# this paper's task. The agent's workspace is bind-mounted at /home/user
-# at runtime — it is NOT baked into the container.
-#
-# Python packages (torch, transformers, etc.) go in setup.sh, NOT here.
-# Only OS-level packages (apt-get) belong in %post.
+# Using Bootstrap: tarball - builds from a pre-downloaded Ubuntu 22.04 rootfs.
+# The tarball ubuntu-base-22.04.5.tar.gz is in the workspace at /home/user/.
+# The workspace is bind-mounted on the build host, so no registry access needed.
 
-Bootstrap: docker
-From: mcr.microsoft.com/acr-mirror/ubuntu2204-amd64:0.3.0
+Bootstrap: tarball
+From: /home/user/ubuntu-base-22.04.5.tar.gz
 
 %post
+    # Install Python and essential tools
     apt-get update && apt-get install -y --no-install-recommends \
         python3 python3-pip python3-dev curl wget git && \
     ln -sf /usr/bin/python3 /usr/bin/python && \
