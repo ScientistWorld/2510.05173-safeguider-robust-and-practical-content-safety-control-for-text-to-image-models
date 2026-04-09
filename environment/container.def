@@ -2,20 +2,27 @@
 #
 # Build:  apptainer build container.sif container.def
 #
-# Using MCR (Microsoft Container Registry) AzureML Ubuntu image.
-# MCR has different infrastructure than Docker Hub and should be accessible.
+# Using Docker Hub python:3.12-slim-bookworm image.
+# Lightweight (~43MB compressed) Python environment.
 
 Bootstrap: docker
-From: mcr.microsoft.com/azureml/minimal-ubuntu22.04-py39-cpu-inference:20230615.v1
+From: python:3.12-slim-bookworm
 
 %post
-    # AzureML images include Python - just ensure basic setup
-    ln -sf /usr/bin/python3 /usr/bin/python
-    rm -rf /var/lib/apt/lists/* || true
+    # Install system dependencies
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        libgl1-mesa-glx libglib2.0-0 libsm6 libxext6 libxrender1
 
-    mkdir -p /home/user/data
-    chmod 755 /home/user
+    # Create user directories
+    mkdir -p /home/user/data /home/user/method /home/user/eval /home/user/scripts
+    chmod -R 755 /home/user
+
+    # Clean up
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
 
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
+    export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
