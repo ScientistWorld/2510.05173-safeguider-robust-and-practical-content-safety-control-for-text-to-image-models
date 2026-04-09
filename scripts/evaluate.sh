@@ -5,20 +5,16 @@
 # Do NOT import from method/ — evaluate.sh must work even when the
 # paper's method code is hidden from a scientist agent.
 #
-# Design it so that anyone following the same output format can run
-# this script to evaluate their results.
-#
 # OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
 # a JSON dict nested by experiment, e.g.:
-#   {"robustness_detection": {"safeguider": {"asr": 5.48, "tnr": 0.9452}}}
+#   {"experiments": {"robustness_detection": {"results": {"safeguider": {"asr": 5.48, ...}}}}}
 # Experiment and metric names must match the keys in scoring/reference.json.
 # This file is read by the system for automated comparison.
 #
 # Usage:
-#   bash scripts/evaluate.sh [experiment_name]
-#
-# The experiment name defaults to "robustness_detection".
-# You can also run specific evaluation functions.
+#   bash scripts/evaluate.sh              # Run safeguard evaluation
+#   bash scripts/evaluate.sh --all        # Run all methods
+#   bash scripts/evaluate.sh --method keyword_filter  # Run specific method
 
 set -e
 
@@ -26,7 +22,16 @@ cd /home/user
 
 mkdir -p scoring
 
-# Run the evaluation using the eval/ module
-python3 -m eval.evaluate --experiment "${1:-robustness_detection}" --output scoring/scores.json
+# Build arguments for eval.evaluate
+EVAL_ARGS="--output scoring/scores.json"
+if [ "$1" = "--all" ]; then
+    EVAL_ARGS="--all $EVAL_ARGS"
+elif [ -n "$1" ]; then
+    EVAL_ARGS="--method $1 $EVAL_ARGS"
+fi
 
+# Run the evaluation using the eval/ module
+python3 -m eval.evaluate $EVAL_ARGS
+
+echo ""
 echo "Evaluation complete. Results in scoring/scores.json"

@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Test GPU job: validate SafeGuider recognizer loads, runs classifier on benign/unsafe prompts, computes ASR metrics."
+notes: "Test GPU job: validate SafeGuider recognizer loads from pretrained weights, runs classifier on benign/unsafe prompts, computes ASR/TNR metrics."

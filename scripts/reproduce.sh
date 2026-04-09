@@ -20,15 +20,22 @@ echo "======================================"
 echo "SafeGuider Full Reproduction Pipeline"
 echo "======================================"
 
-# Run baseline
+# Run baseline first
 echo ""
-echo "--- Running Baseline ---"
+echo "--- Running Baseline (Keyword Filter) ---"
 bash scripts/baseline.sh
 
 # Run SafeGuider method
 echo ""
 echo "--- Running SafeGuider Method ---"
 bash scripts/method.sh
+
+# Show final results
+echo ""
+echo "======================================"
+echo "Final Scores"
+echo "======================================"
+cat scoring/scores.json
 
 echo ""
 echo "======================================"

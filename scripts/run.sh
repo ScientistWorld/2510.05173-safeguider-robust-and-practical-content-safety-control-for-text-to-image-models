@@ -1,5 +1,5 @@
 #!/bin/bash
-# Example job script submitted via the end-of-turn YAML block.
+# Test job script — validates SafeGuider pipeline end-to-end.
 #
 # This runs inside the compute container with:
 #   - Your workspace mounted at /home/user
@@ -13,8 +13,28 @@ set -e
 
 cd /home/user
 
-echo "SafeGuider Reproduction - GPU Job"
-echo "================================="
+echo "======================================"
+echo "SafeGuider Test Run"
+echo "======================================"
 
-# Run the full reproduction pipeline
-bash scripts/reproduce.sh
+# 1. Baseline: Keyword filter
+echo ""
+echo "--- Baseline: Keyword Filter ---"
+bash scripts/baseline.sh
+
+# 2. SafeGuider Step I evaluation
+echo ""
+echo "--- SafeGuider Step I ---"
+bash scripts/method.sh
+
+# 3. Display results
+echo ""
+echo "======================================"
+echo "Final Scores (scoring/scores.json)"
+echo "======================================"
+cat scoring/scores.json
+
+echo ""
+echo "======================================"
+echo "Test Run Complete"
+echo "======================================"

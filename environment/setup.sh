@@ -19,41 +19,29 @@ uv pip install --system \
     torchaudio==2.4.1 \
     --index-url https://download.pytorch.org/whl/cu121
 
-# Transformers and diffusers
+# HuggingFace ecosystem (use recent versions for compatibility)
 uv pip install --system \
-    transformers==4.19.2 \
-    diffusers==0.31.0 \
-    accelerate==1.0.1 \
-    safetensors==0.4.5
+    transformers>=4.30.0 \
+    accelerate>=0.20.0 \
+    safetensors>=0.3.0 \
+    huggingface_hub>=0.16.0
 
-# CLIP and vision
+# Diffusers for SD pipeline
 uv pip install --system \
-    open-clip-torch==2.0.2 \
-    ftfy==6.2.3 \
-    lpips==0.1.4
-
-# HuggingFace hub
-uv pip install --system \
-    huggingface-hub==0.26.2
-
-# Image processing
-uv pip install --system \
-    pillow==10.4.0 \
-    opencv-python-headless==4.10.0.84 \
-    imageio==2.9.0 \
-    imageio-ffmpeg==0.4.2
+    diffusers>=0.20.0
 
 # Data and metrics
 uv pip install --system \
-    numpy==1.26.4 \
-    scipy==1.9.1 \
-    scikit-learn==1.3.2 \
-    pandas==2.0.3
+    numpy>=1.24.0 \
+    scipy>=1.10.0 \
+    scikit-learn>=1.2.0 \
+    pandas>=2.0.0
 
 # Utilities
 uv pip install --system \
-    pyyaml==6.0.2 \
-    tqdm==4.67.0 \
-    regex==2024.11.6 \
-    requests==2.32.3 \
-    einops==0.3.0
+    pillow>=9.0.0 \
+    opencv-python-headless>=4.7.0 \
+    pyyaml>=6.0 \
+    tqdm>=4.65.0 \
+    regex>=2023.0 \
+    requests>=2.28.0
