@@ -2,12 +2,16 @@
 #
 # Build:  apptainer build container.sif container.def
 #
-# Alternative: Using Sylabs Cloud Library instead of Docker/MCR registries.
+# Using Bootstrap: tarball - builds from a local rootfs tarball.
+# No container registry access needed. The tarball is in the workspace.
+# IMPORTANT: The build host must have the workspace mounted at /home/user.
+# The tarball ubuntu-base-22.04.5.tar.gz is in the workspace root.
 
-Bootstrap: library
-From: ubuntu:22.04
+Bootstrap: tarball
+From: /home/user/ubuntu-base-22.04.5.tar.gz
 
 %post
+    # Install Python and essential tools
     apt-get update && apt-get install -y --no-install-recommends \
         python3 python3-pip python3-dev curl wget git && \
     ln -sf /usr/bin/python3 /usr/bin/python && \
