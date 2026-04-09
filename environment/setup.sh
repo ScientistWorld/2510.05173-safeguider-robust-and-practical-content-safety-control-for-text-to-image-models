@@ -1,26 +1,15 @@
 #!/bin/bash
 # Install Python packages into the container overlay.
-#
-# This script is run by the system on the login node (which has internet)
-# inside the container with a persistent overlay. Changes persist across
-# job submissions without rebuilding the container.
-#
-# IMPORTANT: Install into the SYSTEM Python, not a virtual environment.
-# The overlay may be recreated on container rebuilds — a venv inside
-# it will be lost and all subsequent jobs will fail.
-# Use: python3 -m pip install <packages>
-
 set -e
 
-# Install uv if not available
 if ! command -v uv &> /dev/null; then
     pip install uv
 fi
 
-# Core ML dependencies
+# CPU-only PyTorch (CUDA build fails on HPC nodes due to kernel mismatch)
 uv pip install --system \
     torch torchvision torchaudio \
-    --index-url https://download.pytorch.org/whl/cu121
+    --index-url https://download.pytorch.org/whl/cpu
 
 # HuggingFace ecosystem
 uv pip install --system \
