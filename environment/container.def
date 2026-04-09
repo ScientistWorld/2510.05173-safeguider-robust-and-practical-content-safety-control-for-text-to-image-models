@@ -10,7 +10,7 @@
 # Only OS-level packages (apt-get) belong in %post.
 
 Bootstrap: docker
-From: ubuntu:22.04
+From: mcr.microsoft.com/acr-mirror/ubuntu2204-amd64:0.3.0
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
