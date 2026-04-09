@@ -1,6 +1,7 @@
 # Apptainer definition file for this environment.
 #
 # Build:  apptainer build container.sif container.def
+# Build trigger: Bootstrap: tarball, local rootfs
 #
 # Using pre-downloaded MCR AzureML Ubuntu rootfs as local tarball.
 # Image layers were downloaded from MCR via Python/requests and
