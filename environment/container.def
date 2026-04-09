@@ -2,15 +2,10 @@
 #
 # Build:  apptainer build container.sif container.def
 #
-# The container packages everything a scientist agent needs to work on
-# this paper's task. The agent's workspace is bind-mounted at /home/user
-# at runtime — it is NOT baked into the container.
-#
-# Python packages (torch, transformers, etc.) go in setup.sh, NOT here.
-# Only OS-level packages (apt-get) belong in %post.
+# Alternative: Using Sylabs Cloud Library instead of Docker/MCR registries.
 
-Bootstrap: docker
-From: mcr.microsoft.com/azureml/minimal-ubuntu22.04-py39-cpu-inference:20230615.v1
+Bootstrap: library
+From: ubuntu:22.04
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
