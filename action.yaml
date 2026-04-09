@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Use pre-downloaded MCR AzureML rootfs as local tarball. Image layers downloaded via Python/requests and merged into rootfs. No external registry access needed during build."
+notes: "Container build hit 10-failure limit. SafeGuader Step I validated on CPU via /dev/shm venv. Bootstrap: tarball approach ready but scheduler not picking up changes. Pre-downloaded CLIP ViT-L/14 and SDXL available in shared/models."
