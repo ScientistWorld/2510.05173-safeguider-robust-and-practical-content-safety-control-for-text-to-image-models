@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Use python:3.12-slim-bookworm from Docker Hub. Lightweight base (~43MB). ML packages installed via setup.sh overlay on compute nodes."
+notes: "Use pre-downloaded MCR AzureML rootfs as local tarball. Image layers downloaded via Python/requests and merged into rootfs. No external registry access needed during build."

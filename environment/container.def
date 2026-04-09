@@ -2,27 +2,19 @@
 #
 # Build:  apptainer build container.sif container.def
 #
-# Using Docker Hub python:3.12-slim-bookworm image.
-# Lightweight (~43MB compressed) Python environment.
+# Using pre-downloaded MCR AzureML Ubuntu rootfs as local tarball.
+# Image layers were downloaded from MCR via Python/requests and
+# merged into a rootfs tarball locally.
 
-Bootstrap: docker
-From: python:3.12-slim-bookworm
+Bootstrap: tarball
+From: /home/user/mcr_cache/azureml_rootfs.tar.gz
 
 %post
-    # Install system dependencies
-    apt-get update
-    apt-get install -y --no-install-recommends \
-        libgl1-mesa-glx libglib2.0-0 libsm6 libxext6 libxrender1
+    ln -sf /usr/bin/python3 /usr/bin/python
 
-    # Create user directories
     mkdir -p /home/user/data /home/user/method /home/user/eval /home/user/scripts
     chmod -R 755 /home/user
-
-    # Clean up
-    apt-get clean
-    rm -rf /var/lib/apt/lists/*
 
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
