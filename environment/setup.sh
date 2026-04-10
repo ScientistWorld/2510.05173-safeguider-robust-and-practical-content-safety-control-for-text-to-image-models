@@ -6,10 +6,10 @@ if ! command -v uv &> /dev/null; then
     pip install uv
 fi
 
-# CPU-only PyTorch (CUDA build fails on HPC nodes due to kernel mismatch)
+# PyTorch with CUDA 12.1 support (GPU-enabled)
 uv pip install --system \
     torch torchvision torchaudio \
-    --index-url https://download.pytorch.org/whl/cpu
+    --index-url https://download.pytorch.org/whl/cu121
 
 # HuggingFace ecosystem
 uv pip install --system \

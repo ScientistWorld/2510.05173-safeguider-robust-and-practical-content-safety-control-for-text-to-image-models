@@ -1,21 +1,42 @@
-# Apptainer definition file for this environment.
+# Apptainer definition file for SafeGuider environment.
 #
-# Build:  apptainer build container.sif container.def
-# Build trigger: Bootstrap: tarball, local rootfs
+# Build: apptainer build environment/container.sif environment/container.def
+# Build trigger: Bootstrap: docker, nvidia/cuda base image
 #
-# Using pre-downloaded MCR AzureML Ubuntu rootfs as local tarball.
-# Image layers were downloaded from MCR via Python/requests and
-# merged into a rootfs tarball locally.
+# This container includes:
+#   - NVIDIA CUDA runtime (12.1.0)
+#   - Python 3.12 with PyTorch (CUDA), transformers, huggingface_hub, etc.
+#   - Pre-copied pip packages from /usr/local (already installed on login node)
 
-Bootstrap: tarball
-From: /home/user/mcr_cache/azureml_rootfs.tar.gz
+Bootstrap: docker
+From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
-    ln -sf /usr/bin/python3 /usr/bin/python
+    # Install Python 3.12 and basic dependencies
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        python3.12 python3-pip git wget curl \
+        libjpeg-dev libpng-dev libgl1-mesa-glx libglib2.0-0
 
-    mkdir -p /home/user/data /home/user/method /home/user/eval /home/user/scripts
-    chmod -R 755 /home/user
+    # Create symlink so python3 -> python3.12
+    ln -sf /usr/bin/python3.12 /usr/bin/python
+
+    # Create writable directory for pip packages
+    mkdir -p /usr/local/lib/python3.12/dist-packages
+    chmod -R 755 /usr/local/lib/python3.12/dist-packages
+
+    # Clean up apt cache to reduce image size
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
+%files
+    # Copy pre-installed pip packages from host into container
+    # This avoids re-downloading and ensures exact same versions
+    /usr/local/lib/python3.12/dist-packages /usr/local/lib/python3.12/dist-packages
 
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
+    export PYTHONPATH=/usr/local/lib/python3.12/dist-packages:${PYTHONPATH}
+    export CUDA_VISIBLE_DEVICES=
