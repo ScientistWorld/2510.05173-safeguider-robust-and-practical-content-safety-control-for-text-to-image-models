@@ -1,5 +1,8 @@
-action: done
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
 gpus: 1
-test: true
-milestone: method_runs
-notes: "Container build hit 10-failure limit. SafeGuader Step I validated on CPU via /dev/shm venv. Bootstrap: tarball approach ready but scheduler not picking up changes. Pre-downloaded CLIP ViT-L/14 and SDXL available in shared/models."
+test: false
+milestone: none
+notes: ""

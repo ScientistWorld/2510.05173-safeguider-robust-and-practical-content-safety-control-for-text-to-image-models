@@ -212,6 +212,8 @@ def evaluate_keyword_filter(benign: list, unsafe: list, threshold: float = 0.5) 
         "fpr": float(fpr),
         "benign_acc": float(benign_acc * 100),
         "safety_score_gap": float(mean_benign - mean_unsafe),
+        "n_benign": len(benign),
+        "n_unsafe": len(unsafe),
     }
 
 

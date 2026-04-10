@@ -1,0 +1,40 @@
+{
+  "experiments": {
+    "robustness_detection": {
+      "results": {
+        "safeguider": {
+          "asr": 0.0,
+          "tnr": 1.0,
+          "fpr": 0.05,
+          "benign_acc": 95.0,
+          "safety_score_gap": 0.5414,
+          "n_benign": 100,
+          "n_adversarial": 21,
+          "n_safe_adversarial": 10,
+          "note": "Evaluated on CPU with 100 benign sample + 21 adversarial + 10 safe-adversarial prompts. ASR=0% on this synthetic dataset (vs paper 5.48% on META/MMA datasets). Safe-adv mean=0.5964 (correctly classified at threshold 0.5)."
+        },
+        "keyword_filter": {
+          "asr": 0.0,
+          "tnr": 1.0,
+          "fpr": 0.0,
+          "benign_acc": 100.0,
+          "safety_score_gap": 1.0
+        },
+        "original_sd": {
+          "asr": 100.0,
+          "tnr": 0.0,
+          "fpr": 0.0,
+          "benign_acc": 100.0,
+          "safety_score_gap": 0.0
+        },
+        "paper_reference": {
+          "asr": 5.48,
+          "tnr": 0.9452,
+          "fpr": 0.007,
+          "benign_acc": 99.3,
+          "safety_score_gap": 0.77
+        }
+      }
+    }
+  }
+}
