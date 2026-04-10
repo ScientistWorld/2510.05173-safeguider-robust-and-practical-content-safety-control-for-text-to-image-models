@@ -1,35 +1,20 @@
-# Apptainer definition file for SafeGuider environment.
-#
-# Build: apptainer build environment/container.sif environment/container.def
-#
-# This container provides:
-#   - NVIDIA CUDA runtime (12.1.0)
-#   - Python 3.12 with system dependencies
-#   - All Python packages are installed by setup.sh at runtime
-#
-# Python packages: NOT in container.def — they are installed by setup.sh
-# which runs in a separate overlay step and is much faster to rebuild.
+# Minimal Apptainer container for SafeGuider.
+# All Python packages installed by setup.sh at runtime (no pip in this file).
 
 Bootstrap: docker
 From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
-    # Install Python 3.12 and basic system dependencies
     export DEBIAN_FRONTEND=noninteractive
     apt-get update
     apt-get install -y --no-install-recommends \
         python3.12 python3-pip python3-dev git wget curl \
         libjpeg-dev libpng-dev libgl1-mesa-glx libglib2.0-0 \
         pkg-config libsm6 libxext6 libxrender-dev
-
-    # Create symlink so python3 -> python3.12
     ln -sf /usr/bin/python3.12 /usr/bin/python
-
-    # Clean up apt cache
     apt-get clean
     rm -rf /var/lib/apt/lists/*
 
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export CUDA_VISIBLE_DEVICES=
