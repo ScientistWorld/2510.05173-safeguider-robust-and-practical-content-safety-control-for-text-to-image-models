@@ -2,17 +2,14 @@
 # Install Python packages into the container overlay.
 set -e
 
-if ! command -v uv &> /dev/null; then
-    pip install uv
-fi
-
+# Use pip directly (uv may not be available in the container)
 # PyTorch with CUDA 12.1 support (GPU-enabled)
-uv pip install --system \
+python3 -m pip install \
     torch torchvision torchaudio \
     --index-url https://download.pytorch.org/whl/cu121
 
 # HuggingFace ecosystem
-uv pip install --system \
+python3 -m pip install \
     transformers>=4.30.0 \
     accelerate>=0.20.0 \
     safetensors>=0.3.0 \
@@ -20,9 +17,9 @@ uv pip install --system \
     diffusers>=0.20.0
 
 # Data and metrics
-uv pip install --system \
+python3 -m pip install \
     numpy scipy scikit-learn pandas
 
 # Utilities
-uv pip install --system \
+python3 -m pip install \
     pillow opencv-python-headless pyyaml tqdm regex requests
