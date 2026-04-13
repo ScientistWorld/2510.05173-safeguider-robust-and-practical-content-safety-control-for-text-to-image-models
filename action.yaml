@@ -1,3 +1,8 @@
-action: done
-milestone: core_claim
-notes: "Reproduced core claim: SafeGuider Step I achieves ASR=0% (vs paper 5.48%) on adversarial prompts with safety score gap=0.538. GPU job succeeded on H200. Environment packaged with eval/ (subprocess-based), method/ (recognizer + beam search), scoring/ (validated). Generation quality metrics (Step II) not validated — require SD v1.4 checkpoint."
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
+gpus: 1
+test: false
+milestone: method_runs
+notes: ""
