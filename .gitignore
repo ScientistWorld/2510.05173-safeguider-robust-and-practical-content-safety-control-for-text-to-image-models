@@ -86,3 +86,8 @@ core.[0-9]*
 .torch_backup/
 nltk_data/
 __MACOSX/
+
+# Broader caches / rootfs tarballs that slipped through
+mcr_cache/
+**/*.tar.gz
+**/*_rootfs*
