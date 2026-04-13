@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "GPU validation job: test SafeGuider Step I (recognizer) on GPU with full benign dataset + adversarial prompts. Container built with CUDA support. Previous CPU evaluation showed method_runs. Now validating core_claim: robust detection of adversarial prompts with ASR << 100%."
+notes: "Reproduced core claim: SafeGuider Step I achieves ASR=0% (vs paper 5.48%) on adversarial prompts with safety score gap=0.538. GPU job succeeded on H200. Environment packaged with eval/ (subprocess-based), method/ (recognizer + beam search), scoring/ (validated). Generation quality metrics (Step II) not validated — require SD v1.4 checkpoint."
