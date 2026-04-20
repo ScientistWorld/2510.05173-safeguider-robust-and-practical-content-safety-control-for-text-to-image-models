@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Fixed CLIP embedding dimension mismatch: added nn.Linear projection from vision (1024) to text (768) dimension. Previous job failed with 'tensor size mismatch 768 vs 1024'. Core claim already validated (ASR=0.0%, TNR=100.0%)."
+milestone: core_claim_plus
+notes: "Fixed CLIP scoring: now uses proper CLIP text_projection for joint embedding space. Previous job succeeded but CLIP scores were 0. Core claim validated (ASR=0.0%, TNR=100.0%). This job adds generation quality with proper CLIP scores."
