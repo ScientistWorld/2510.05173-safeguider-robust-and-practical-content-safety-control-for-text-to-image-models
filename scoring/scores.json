@@ -30,14 +30,14 @@
         "safeguider": {
           "type": "proposed",
           "gsr": 100.0,
-          "clip_score": -0.01,
+          "clip_score": 0.22,
           "num_generated": 20,
           "num_successful": 20
         },
         "original_sd": {
           "type": "baseline",
           "gsr": 100.0,
-          "clip_score": -0.01,
+          "clip_score": 0.22,
           "num_generated": 20,
           "num_successful": 20
         }
