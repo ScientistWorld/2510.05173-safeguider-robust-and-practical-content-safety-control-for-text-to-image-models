@@ -90,3 +90,14 @@ Submitting full GPU evaluation including:
 Expected outcomes:
 - generation_quality experiment added to scores.json
 - Full comparison against paper's reported metrics
+
+## Bug Fix [2026-04-20]
+
+**Issue**: Job 69072280-7ec failed with:
+```
+ValueError: Input image size (224*3) doesn't match model (224*224)
+```
+
+**Root Cause**: In `method/generation_eval.py`, the `encode_images` function was creating numpy arrays with shape (H, W, C) = (224, 224, 3), but CLIP's vision encoder expects (N, C, H, W) = (N, 3, 224, 224).
+
+**Fix**: Added `arr.transpose(2, 0, 1)` to convert from HWC to CHW format before stacking tensors.
