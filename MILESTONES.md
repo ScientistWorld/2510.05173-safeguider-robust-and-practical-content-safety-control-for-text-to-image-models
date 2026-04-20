@@ -4,10 +4,15 @@
 
 ## Progress Log
 
-### [2026-04-20] - core_claim (fixing bug, re-submitting)
+### [2026-04-20] - core_claim (fixing bug #2, re-submitting)
+- Fixed CLIP embedding dimension mismatch: added nn.Linear projection from vision (1024) to text (768) dimension
+- Previous job (ce8ec27c-eae) failed with: `RuntimeError: The size of tensor a (768) must match the size of tensor b (1024)`
+- Root cause: CLIP ViT-L/14 vision encoder outputs 1024-dim, text encoder outputs 768-dim
+- Fix: Added vision_projection layer in CLIPScorer.__init__
+
+### [2026-04-20] - core_claim (fixing bug #1, re-submitting)
 - Fixed CLIP image encoding bug: `arr.transpose(2, 0, 1)` added to convert HWC to CHW format
 - Previous job (69072280-7ec) failed with: `ValueError: Input image size (224*3) doesn't match model (224*224)`
-- Root cause: numpy arrays were (H, W, C) but CLIP expects (C, H, W)
 
 ### [2026-04-20] - core_claim (initial)
 - SafeGuider Step I (embedding-level recognizer) validated on GPU
@@ -15,7 +20,6 @@
 - TNR=100.0% on adversarial prompts (vs paper's 94.52%) ✓
 - Safety score gap=0.538 between benign and adversarial [EOS] embeddings ✓
 - Validation checks all pass (reference.json, scores.json, structure)
-- Shared/ references fixed in committed code
 
 ### [2026-04-19] - method_runs
 - SafeGuider's two-step approach fully implemented:

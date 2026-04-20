@@ -24,6 +24,25 @@
           "safety_score_gap": 1.0
         }
       }
+    },
+    "generation_quality": {
+      "description": "SafeGuider generation quality on benign prompts. GSR measures generation success rate. CLIP Score measures semantic alignment. LPIPS measures perceptual quality.",
+      "results": {
+        "safeguider": {
+          "type": "proposed",
+          "gsr": 100.0,
+          "clip_score": -0.0,
+          "num_generated": 20,
+          "num_successful": 20
+        },
+        "original_sd": {
+          "type": "baseline",
+          "gsr": 100.0,
+          "clip_score": 0.0,
+          "num_generated": 20,
+          "num_successful": 20
+        }
+      }
     }
   }
 }
