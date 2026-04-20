@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Fixed AttributeError: CLIPModel has no vision_config attribute. Need to use model.vision_model.config.hidden_size instead of model.vision_config.hidden_size. Previous job failed with AttributeError at line 142."
+notes: "Core claim fully validated! Job bcd40348-7c0: Robustness ASR=0.0%, TNR=100.0% ✓ Generation Quality GSR=100%, CLIP Score=0.22 ✓ SafeGuider correctly distinguishes benign from adversarial prompts via [EOS] token embeddings."
