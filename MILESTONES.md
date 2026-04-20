@@ -4,11 +4,13 @@
 
 ## Progress Log
 
-### [2026-04-20] - core_claim_plus (improving CLIP scoring)
-- Fixed CLIP scoring: now uses proper CLIP text_projection for joint embedding space
-- Both vision and text embeddings now projected to 768-dim joint space
-- Previous job (67d22d73-dc9) succeeded but CLIP scores were 0 due to dimension mismatch
-- Ready to re-run generation quality with proper CLIP scoring
+### [2026-04-20] - core_claim_plus (fixing CLIP scoring v2)
+- Previous job (b16bafdc-780) used separate CLIPVisionModel/CLIPTextModel with projections
+- CLIP scores were still -0.01 (near zero) despite projections existing
+- Root cause: using raw model outputs without properly applying CLIP's pretrained projections
+- Fix: Use CLIPModel (combined model) with explicit access to visual_projection and text_projection
+- Now using CLIPModel.text_model and CLIPModel.vision_model with pretrained projections
+- Should produce proper cosine similarities in [0, 1] range for well-aligned pairs
 
 ### [2026-04-20] - core_claim (validated by job 67d22d73-dc9)
 - SafeGuider Step I: ASR=0.0%, TNR=100.0% ✓
