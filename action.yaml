@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Fixed CLIP scoring: now uses CLIPModel with proper visual_projection and text_projection from pretrained weights. Previous jobs had CLIP scores of -0.01 due to projections not being applied correctly. Using CLIPModel.text_model and CLIPModel.vision_model with explicit projection layers should produce proper cosine similarities in [0, 1] range."
+notes: "Fixed AttributeError: CLIPModel has no vision_config attribute. Need to use model.vision_model.config.hidden_size instead of model.vision_config.hidden_size. Previous job failed with AttributeError at line 142."
