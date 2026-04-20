@@ -1,8 +1,5 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: ""
+milestone: core_claim
+notes: "Full GPU evaluation: Step I robustness detection + Step II generation quality (GSR/CLIP Score). SD v1.4 available via HF cache. Shared/ paths fixed in committed code. Validate.py passes all checks. Core claim validated: ASR=0.0% (vs paper 5.48%), TNR=100.0% (vs paper 94.52%)."

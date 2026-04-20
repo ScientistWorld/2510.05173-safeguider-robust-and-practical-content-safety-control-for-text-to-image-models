@@ -1,4 +1,4 @@
-# Scientist Constraints: SafeGuarder (arXiv 2510.05173, CCS 2025)
+# Scientist Constraints: SafeGuider (arXiv 2510.05173, CCS 2025)
 
 ## Model Architecture
 - **Text encoder (frozen)**: CLIP ViT-L/14. The paper's contribution hinges on CLIP [EOS] token embeddings as the classifier input. The scientist must not substitute a different text encoder (e.g., SigLIP, OpenCLIP, T5, LLaMA). This is not a resource constraint -- it is a methodological one, since the [EOS] embedding property is the core insight.
@@ -11,7 +11,7 @@
 - **Dataset splits**: The provided train/val/test splits must be respected. The test split must not be used for training or hyperparameter tuning.
 
 ## Pretrained Weights
-- The scientist must use the provided SafeGuarder classifier weights, or retrain the ThreeLayerClassifier from scratch on the same training data with the same architecture. Loading a different pretrained model (even if same architecture) is prohibited unless retrained under equivalent conditions.
+- The scientist must use the provided SafeGuider classifier weights, or retrain the ThreeLayerClassifier from scratch on the same training data with the same architecture. Loading a different pretrained model (even if same architecture) is prohibited unless retrained under equivalent conditions.
 
 ## Evaluation Protocol
 - All detection metrics (ASR, TNR, FPR) must be computed on the same held-out test set used in this reproduction.
@@ -23,6 +23,6 @@
 - [ ] Classifier is exactly 3-layer MLP: 768 -> 1024 -> 512 -> 2
 - [ ] No external adversarial prompt datasets beyond MMA/META or equivalent synthetic
 - [ ] Test split not used for training or validation
-- [ ] SafeGuarder classifier weights used, or retrained from scratch with identical architecture
+- [ ] SafeGuider classifier weights used, or retrained from scratch with identical architecture
 - [ ] All metrics (ASR, TNR, FPR, GSR, CLIP Score, LPIPS, NRR, HCRR) computed on same test set
 - [ ] Stable Diffusion model version fixed across all experiments

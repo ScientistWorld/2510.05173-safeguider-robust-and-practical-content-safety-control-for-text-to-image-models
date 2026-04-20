@@ -139,7 +139,7 @@ def evaluate_safeguider(benign: list, unsafe: list, safe_adv: list, threshold: f
                 "/home/user/method/eval_step1.py",
                 "--prompts-file", prompts_path,
                 "--output", scores_path,
-                "--clip-path", "/home/user/shared/models/clip-vit-large-patch14",
+                "--clip-path", "/home/user/data/downloads/clip-vit-large-patch14",
                 "--classifier-path", "/home/user/method/Models/SD1.4_safeguider.pt",
                 "--threshold", str(threshold),
             ],

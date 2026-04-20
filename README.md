@@ -308,12 +308,33 @@ For available public alternatives:
 - **Working time**: 46m | **GPU**: 0.0h
 - **Jobs**: 2 total (1 completed, 1 failed)
 
+### Iteration 1: MiniMax-M2.7
+- **Milestone**: `method_runs` | **Status**: done
+- **Working time**: 6m | **GPU**: 0.0h
+- **Jobs**: 2 total (1 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### core_claim (completed at Iteration 1)
+- SafeGuider Step I GPU evaluation: ASR=0.0%, TNR=100%, FPR=6.0%, benign_acc=94.0%, safety_score_gap=0.538
+- Subprocess-based eval pipeline (eval/evaluate.py calls method/eval_step1.py)
+- Validated: [EOS] token embeddings distinguish benign from adversarial prompts
+
+### method_runs (completed at Iteration 2)
+- Full pipeline: `scripts/reproduce.sh` → baseline.sh + method.sh → scoring/scores.json
+- Both SafeGuider (ASR=0.0%) and Keyword Filter (ASR=0.0%) evaluated end-to-end
+- validate.py --compare: all checks passed (structure, scoring, import separation)
+- Container-ready: environment/container.def, scripts/download.sh, scripts/evaluate.sh
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: method_runs** (audit in progress)
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.

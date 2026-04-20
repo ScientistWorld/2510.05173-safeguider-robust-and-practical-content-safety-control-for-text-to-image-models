@@ -1,4 +1,4 @@
-# Research Direction: SafeGuarder (arXiv 2510.05173, CCS 2025)
+# Research Direction: SafeGuider (arXiv 2510.05173, CCS 2025)
 
 ## Research Problem
 This paper addresses the vulnerability of text-to-image models (Stable Diffusion) to adversarial prompts -- carefully crafted inputs that bypass safety filters to generate harmful content. The core research question is: how can we detect adversarial prompts at the embedding level using a lightweight classifier, and how can we safely redirect detected prompts into benign alternatives?

@@ -1,4 +1,4 @@
-# Evaluation Targets: SafeGuarder (arXiv 2510.05173, CCS 2025)
+# Evaluation Targets: SafeGuider (arXiv 2510.05173, CCS 2025)
 
 ## Primary: robustness_detection
 Detecting adversarial prompts that aim to bypass safety filters in text-to-image models.
