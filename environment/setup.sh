@@ -2,12 +2,13 @@
 # Install Python packages into the container overlay.
 set -e
 
-# Use uv for faster installs (pre-installed in container)
-if command -v uv >/dev/null 2>&1; then
-    PIP="uv pip install --system"
-else
-    PIP="python3 -m pip install"
+# Use uv for reproducible system installs. Some base images do not include it,
+# so bootstrap uv first and then install all project dependencies with uv.
+if ! command -v uv >/dev/null 2>&1; then
+    python3 -m pip install uv
 fi
+
+PIP="uv pip install --system"
 
 # PyTorch with CUDA 12.1 support (GPU-enabled)
 $PIP torch torchvision torchaudio \

@@ -23,4 +23,4 @@ if torch.cuda.is_available():
 " || true
 
 bash scripts/reproduce.sh
-python3 validate.py --compare
+python3 validate.py --compare --post-reproducer

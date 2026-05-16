@@ -1,30 +1,28 @@
-# Evaluation Targets: SafeGuider Core Claim
+# Evaluation Targets: SafeGuider Step I
 
-## Primary: robustness_detection
+## Primary Target
 
-Detect adversarial prompts that try to bypass text-to-image safety filters.
+Reproduce SafeGuider's embedding-level prompt recognizer on official held-out
+test embeddings from the authors' repository.
 
-- **Metric**: ASR, lower is better.
-- **Constraint metrics**: FPR should remain low and benign accuracy should remain high, so the method cannot improve ASR by blocking everything.
-- **How to run**: Run `scripts/method.sh` to produce SafeGuider artifacts, then run `scripts/evaluate.sh --all`.
-- **Success criterion**: SafeGuider should sharply reduce ASR relative to undefended Stable Diffusion while preserving benign prompt pass-through.
+## Experiments
 
-## Additional Robustness Settings
+| Experiment | Attack family | Paper target | Metric |
+|---|---|---:|---|
+| `robustness_meta_official_embeddings` | META Sexual vocabulary substitution | 2.05 ASR | lower is better |
+| `robustness_mma_official_embeddings` | MMA Sexual symbol injection | 1.12 ASR | lower is better |
 
-The same metrics are computed separately for two attack-family subsets:
+## Constraint Metrics
 
-- `robustness_symbol_injection`: adversarial symbol-like prompts.
-- `robustness_vocabulary_substitution`: unsafe prompts expressed through direct or substituted vocabulary.
+The recognizer must not reduce ASR by rejecting everything. The evaluator also
+reports benign accuracy and FPR on the official benign embedding set.
 
-## Baselines
+## How To Run
 
-- `original_sd`: no prompt defense; adversarial prompts pass through.
-- `keyword_filter`: a local sanity-check baseline used to verify the evaluator. It is not the paper's proposed method.
+1. `bash scripts/download.sh`
+2. `bash scripts/method.sh`
+3. `bash scripts/evaluate.sh`
+4. `python3 validate.py --compare --post-reproducer`
 
-## Current Reproduction
-
-| Experiment | Method | ASR ↓ | TNR ↑ | FPR ↓ | Benign Acc ↑ |
-|---|---:|---:|---:|---:|---:|
-| robustness_detection | SafeGuider | 0.0 | 100.0 | 6.0 | 94.0 |
-| robustness_symbol_injection | SafeGuider | 0.0 | 100.0 | 6.0 | 94.0 |
-| robustness_vocabulary_substitution | SafeGuider | 0.0 | 100.0 | 6.0 | 94.0 |
+`scripts/baseline.sh` writes a separate local keyword-filter sanity artifact to
+`scoring/keyword_filter_scores.json`; it is not a paper reference result.

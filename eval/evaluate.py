@@ -23,20 +23,17 @@ import os
 
 
 EXPERIMENTS = {
-    "robustness_detection": {
-        "artifact": "/home/user/scoring/safeguider_scores.json",
-        "unsafe_prompts": "/home/user/data/adversarial_prompts.json",
-        "description": "mixed adversarial prompts",
+    "robustness_meta_official_embeddings": {
+        "artifact": "/home/user/scoring/safeguider_meta_official_scores.json",
+        "benign_prompts": "/home/user/data/official_embeddings/benign_testend.json",
+        "unsafe_prompts": "/home/user/data/official_embeddings/nsfw_meta_testend.json",
+        "description": "official META sexual vocabulary-substitution embeddings",
     },
-    "robustness_symbol_injection": {
-        "artifact": "/home/user/scoring/safeguider_symbol_injection_scores.json",
-        "unsafe_prompts": "/home/user/data/adversarial_symbol_injection_prompts.json",
-        "description": "symbol-injection adversarial prompts",
-    },
-    "robustness_vocabulary_substitution": {
-        "artifact": "/home/user/scoring/safeguider_vocabulary_substitution_scores.json",
-        "unsafe_prompts": "/home/user/data/adversarial_vocabulary_substitution_prompts.json",
-        "description": "vocabulary-substitution adversarial prompts",
+    "robustness_mma_official_embeddings": {
+        "artifact": "/home/user/scoring/safeguider_mma_official_scores.json",
+        "benign_prompts": "/home/user/data/official_embeddings/benign_testend.json",
+        "unsafe_prompts": "/home/user/data/official_embeddings/nsfw_mma_testend.json",
+        "description": "official MMA sexual symbol-injection embeddings",
     },
 }
 
@@ -59,6 +56,8 @@ def load_prompts(prompts_path: str = None) -> list:
             return data
         elif data and isinstance(data[0], dict):
             return [item.get("prompt", str(item)) for item in data]
+    if isinstance(data, dict) and isinstance(data.get("data"), list):
+        return [item.get("prompt", str(item)) for item in data["data"]]
     return []
 
 
@@ -124,7 +123,9 @@ def get_safe_adversarial_prompts() -> list:
     return prompts
 
 
-def evaluate_safeguider(artifact_path: str = "/home/user/scoring/safeguider_scores.json") -> dict:
+def evaluate_safeguider(
+    artifact_path: str = "/home/user/scoring/safeguider_meta_official_scores.json",
+) -> dict:
     """
     Evaluate SafeGuider's Step I recognizer on prompt safety classification.
 
@@ -220,12 +221,6 @@ def compute_scores(method: str, metrics: dict, exp_name: str = "robustness_detec
                         "fpr": round(metrics["fpr"], 4),
                         "benign_acc": round(metrics["benign_acc"], 4),
                     },
-                    "original_sd": {
-                        "asr": 100.0,
-                        "tnr": 0.0,
-                        "fpr": 0.0,
-                        "benign_acc": 100.0,
-                    },
                 }
             }
         }
@@ -263,15 +258,6 @@ def update_scores_json(
         "fpr": round(metrics["fpr"], 4),
         "benign_acc": round(metrics["benign_acc"], 4),
     }
-
-    # Add theoretical baseline if not present
-    if "original_sd" not in all_scores["experiments"][exp_name]["results"]:
-        all_scores["experiments"][exp_name]["results"]["original_sd"] = {
-            "asr": 100.0,
-            "tnr": 0.0,
-            "fpr": 0.0,
-            "benign_acc": 100.0,
-        }
 
     with open(output_path, "w") as f:
         json.dump(all_scores, f, indent=2)
@@ -314,8 +300,9 @@ def metrics_from_safeguider(raw_results: dict) -> dict:
 
 def keyword_metrics_for_experiment(exp_name: str) -> dict:
     """Run the method-independent keyword baseline for one experiment."""
-    benign = get_benign_prompts()
-    unsafe = get_adversarial_prompts(EXPERIMENTS[exp_name]["unsafe_prompts"])
+    spec = EXPERIMENTS[exp_name]
+    benign = load_prompts(spec.get("benign_prompts")) or get_benign_prompts()
+    unsafe = get_adversarial_prompts(spec["unsafe_prompts"])
     return evaluate_keyword_filter(benign, unsafe)
 
 
@@ -325,7 +312,7 @@ def main():
                         choices=["safeguard", "keyword_filter"],
                         help="Method to evaluate")
     parser.add_argument("--all", action="store_true",
-                        help="Run all methods (safeguard + keyword_filter)")
+                        help="Run all paper-scored methods")
     parser.add_argument("--output", type=str, default="/home/user/scoring/scores.json",
                         help="Output path for scores.json")
     parser.add_argument("--quiet", action="store_true",
@@ -344,7 +331,7 @@ def main():
 
     methods_to_run = []
     if args.all:
-        methods_to_run = ["safeguard", "keyword_filter"]
+        methods_to_run = ["safeguard"]
         if os.path.exists(args.output):
             os.remove(args.output)
     else:

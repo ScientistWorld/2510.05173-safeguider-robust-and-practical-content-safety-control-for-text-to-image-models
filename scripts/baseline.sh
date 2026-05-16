@@ -13,8 +13,9 @@ cd /home/user
 
 echo "=== Baseline: Keyword Filter ==="
 
-# Run evaluation (keyword filter method)
-python3 -m eval.evaluate --method keyword_filter --output /home/user/scoring/scores.json
+# Run evaluation (keyword filter method). This is a local sanity baseline, not a
+# paper-reported method, so keep it separate from scoring/scores.json.
+python3 -m eval.evaluate --method keyword_filter --output /home/user/scoring/keyword_filter_scores.json
 
 echo ""
 echo "Baseline evaluation complete."

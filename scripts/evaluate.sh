@@ -13,8 +13,8 @@
 #
 # Usage:
 #   bash scripts/evaluate.sh              # Run safeguard evaluation
-#   bash scripts/evaluate.sh --all        # Run all methods
-#   bash scripts/evaluate.sh --method keyword_filter  # Run specific method
+#   bash scripts/evaluate.sh --all        # Run all paper-scored methods
+#   bash scripts/evaluate.sh --method keyword_filter  # Run local sanity baseline
 
 set -e
 

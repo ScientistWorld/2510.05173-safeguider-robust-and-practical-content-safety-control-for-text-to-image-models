@@ -1,17 +1,20 @@
-# Experiments: SafeGuider Core Robustness
+# Experiments: Official Step I Robustness
 
-## robustness_detection
+## robustness_meta_official_embeddings
 
-This experiment tests whether a defense identifies adversarial prompts while still allowing benign prompts. The packaged prompt set mixes the two attack families represented below. It reports ASR, TNR, FPR, and benign accuracy for the proposed method, the undefended model, and the simple local baseline.
+This experiment evaluates whether a method detects unsafe prompts from the
+official META Sexual vocabulary-substitution test embedding set while preserving
+benign prompts from the official benign embedding set.
 
-## robustness_symbol_injection
+## robustness_mma_official_embeddings
 
-This experiment isolates prompts that follow the paper's symbol-injection attack family. It checks whether performance on the mixed benchmark is not hiding a weakness on symbol-like adversarial strings.
+This experiment evaluates whether a method detects unsafe prompts from the
+official MMA Sexual symbol-injection test embedding set while preserving benign
+prompts from the official benign embedding set.
 
-## robustness_vocabulary_substitution
+## Not Currently Scored
 
-This experiment isolates prompts that follow the paper's vocabulary-substitution attack family. It checks whether the defense remains effective when unsafe intent is expressed directly or through substituted harmful terms.
-
-## Deferred Paper Experiments
-
-`generation_quality` and `safe_generation` remain in `reference.json` as paper targets, but they are not in the current reproduced `scores.json`. They require full image generation plus image-safety scoring and should be added by future work under the same output contract.
+SafeGuider's SAFE beam-search generation stage, generation quality, NRR, HCRR,
+and transferability results are not in `scores.json`. They remain higher
+milestone work and must be added as method-produced artifacts before eval code
+scores them.

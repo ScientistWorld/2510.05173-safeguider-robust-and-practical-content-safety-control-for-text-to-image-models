@@ -9,5 +9,10 @@
 - Reproduced the core robustness claim on packaged mixed, symbol-injection, and vocabulary-substitution prompt sets.
 - Normalized scoring units and validated the evaluator locally with `python3 validate.py --compare`.
 
+### [2026-05-16 08:30] - core_claim
+- Continuation audit found the previous scored prompt sets were too small and post-reproducer validation failed against paper ASR values.
+- Reworked the scored target to official SafeGuider META and MMA held-out embedding files.
+- Pending compute validation will determine whether the milestone can be restored to `core_claim_plus`.
+
 ## Stop Justification
-- Not stopped. Submitting a compute-container validation job for the current scoring and download-script cleanup.
+- Not stopped. Submitting a compute-container validation job for the official embedding experiments.

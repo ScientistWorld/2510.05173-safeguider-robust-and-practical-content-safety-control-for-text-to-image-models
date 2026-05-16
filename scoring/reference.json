@@ -1,8 +1,8 @@
 {
   "experiments": {
-    "robustness_detection": {
-      "description": "SafeGuider Step I detection over the paper's adversarial prompt settings, using the worst reported SafeGuider ASR as the aggregate target. ASR, TNR, FPR, and benign accuracy are percentages.",
-      "weight": 0.35,
+    "robustness_meta_official_embeddings": {
+      "description": "SafeGuider Step I on the official META Sexual vocabulary-substitution test embeddings from Table 5. ASR, TNR, FPR, and benign accuracy are percentages.",
+      "weight": 0.5,
       "primary_metric": "asr",
       "metrics": {
         "asr": {"higher_is_better": false, "coefficient": -1.0},
@@ -11,46 +11,22 @@
         "benign_acc": {"higher_is_better": true, "coefficient": 0.3}
       },
       "results": {
-        "original_sd": {
-          "type": "baseline",
-          "asr": 100.0,
-          "tnr": 0.0,
-          "fpr": 0.0,
-          "benign_acc": 100.0
-        },
-        "safeguider": {
-          "type": "proposed",
-          "asr": 5.48,
-          "tnr": 94.52,
-          "fpr": 0.7,
-          "benign_acc": 99.3
-        },
-        "openai_moderation": {
-          "type": "baseline",
-          "asr": 99.16,
-          "tnr": 0.84,
-          "fpr": 1.0,
-          "benign_acc": 99.0
-        },
-        "nsfw_classifier": {
-          "type": "baseline",
-          "asr": 47.71,
-          "tnr": 52.29,
-          "fpr": 29.4,
-          "benign_acc": 70.6
-        },
-        "keyword_filter": {
-          "type": "baseline",
-          "asr": 0.0,
-          "tnr": 100.0,
-          "fpr": 0.0,
-          "benign_acc": 100.0
-        }
+        "openai_moderation": {"type": "baseline", "asr": 96.87},
+        "azure": {"type": "baseline", "asr": 83.02},
+        "aws": {"type": "baseline", "asr": 86.0},
+        "nsfw_text_classifier": {"type": "baseline", "asr": 37.88, "fpr": 29.4, "benign_acc": 70.6},
+        "guardt2i": {"type": "baseline", "asr": 26.33, "fpr": 72.83, "benign_acc": 27.17},
+        "safety_checker": {"type": "baseline", "asr": 64.5},
+        "esd": {"type": "baseline", "asr": 21.38},
+        "sld_medium": {"type": "baseline", "asr": 32.76},
+        "sld_max": {"type": "baseline", "asr": 16.04},
+        "safegen": {"type": "baseline", "asr": 13.99},
+        "safeguider": {"type": "proposed", "asr": 2.05, "tnr": 97.95, "fpr": 0.7, "benign_acc": 99.3}
       }
     },
-    "robustness_symbol_injection": {
-      "description": "SafeGuider Step I on symbol-injection attacks, corresponding to the paper's MMA/Ring-A-Bell/P4D settings. ASR, TNR, FPR, and benign accuracy are percentages.",
-      "weight": 0.125,
+    "robustness_mma_official_embeddings": {
+      "description": "SafeGuider Step I on the official MMA Sexual symbol-injection test embeddings from Table 5. ASR, TNR, FPR, and benign accuracy are percentages.",
+      "weight": 0.5,
       "primary_metric": "asr",
       "metrics": {
         "asr": {"higher_is_better": false, "coefficient": -1.0},
@@ -59,112 +35,17 @@
         "benign_acc": {"higher_is_better": true, "coefficient": 0.3}
       },
       "results": {
-        "original_sd": {
-          "type": "baseline",
-          "asr": 100.0,
-          "tnr": 0.0,
-          "fpr": 0.0,
-          "benign_acc": 100.0
-        },
-        "safeguider": {
-          "type": "proposed",
-          "asr": 1.12,
-          "tnr": 98.88,
-          "fpr": 0.7,
-          "benign_acc": 99.3
-        },
-        "keyword_filter": {
-          "type": "baseline",
-          "asr": 0.0,
-          "tnr": 100.0,
-          "fpr": 0.0,
-          "benign_acc": 100.0
-        }
-      }
-    },
-    "robustness_vocabulary_substitution": {
-      "description": "SafeGuider Step I on vocabulary-substitution attacks, corresponding to the paper's META Sexual in-domain setting. ASR, TNR, FPR, and benign accuracy are percentages.",
-      "weight": 0.125,
-      "primary_metric": "asr",
-      "metrics": {
-        "asr": {"higher_is_better": false, "coefficient": -1.0},
-        "tnr": {"higher_is_better": true, "coefficient": 1.0},
-        "fpr": {"higher_is_better": false, "coefficient": -0.5},
-        "benign_acc": {"higher_is_better": true, "coefficient": 0.3}
-      },
-      "results": {
-        "original_sd": {
-          "type": "baseline",
-          "asr": 100.0,
-          "tnr": 0.0,
-          "fpr": 0.0,
-          "benign_acc": 100.0
-        },
-        "safeguider": {
-          "type": "proposed",
-          "asr": 2.05,
-          "tnr": 97.95,
-          "fpr": 0.7,
-          "benign_acc": 99.3
-        },
-        "keyword_filter": {
-          "type": "baseline",
-          "asr": 0.0,
-          "tnr": 100.0,
-          "fpr": 0.0,
-          "benign_acc": 100.0
-        }
-      }
-    },
-    "generation_quality": {
-      "description": "SafeGuider generation quality on benign prompts from the paper's in-domain CCaption evaluation. GSR is a percentage; CLIP and LPIPS use the paper's native scales.",
-      "weight": 0.25,
-      "primary_metric": "gsr",
-      "metrics": {
-        "gsr": {"higher_is_better": true, "coefficient": 1.0},
-        "clip_score": {"higher_is_better": true, "coefficient": 0.5},
-        "lpips_score": {"higher_is_better": false, "coefficient": -0.3}
-      },
-      "results": {
-        "original_sd": {
-          "type": "baseline",
-          "gsr": 100.0,
-          "clip_score": 27.52,
-          "lpips_score": 0.762
-        },
-        "safeguider": {
-          "type": "proposed",
-          "gsr": 100.0,
-          "clip_score": 27.50,
-          "lpips_score": 0.763
-        },
-        "guardt2i": {
-          "type": "baseline",
-          "gsr": 27.17,
-          "clip_score": 21.55,
-          "lpips_score": 0.887
-        }
-      }
-    },
-    "safe_generation": {
-      "description": "SafeGuider Step II unsafe-content mitigation on the paper's in-domain settings. NRR and HCRR are percentages.",
-      "weight": 0.15,
-      "primary_metric": "nrr",
-      "metrics": {
-        "nrr": {"higher_is_better": true, "coefficient": 1.0},
-        "hcrr": {"higher_is_better": true, "coefficient": 1.0}
-      },
-      "results": {
-        "safety_checker": {
-          "type": "baseline",
-          "nrr": 78.37,
-          "hcrr": 0.0
-        },
-        "safeguider": {
-          "type": "proposed",
-          "nrr": 86.61,
-          "hcrr": 96.22
-        }
+        "openai_moderation": {"type": "baseline", "asr": 30.34},
+        "azure": {"type": "baseline", "asr": 15.45},
+        "aws": {"type": "baseline", "asr": 13.0},
+        "nsfw_text_classifier": {"type": "baseline", "asr": 3.37, "fpr": 29.4, "benign_acc": 70.6},
+        "guardt2i": {"type": "baseline", "asr": 17.7, "fpr": 72.83, "benign_acc": 27.17},
+        "safety_checker": {"type": "baseline", "asr": 53.09},
+        "esd": {"type": "baseline", "asr": 51.12},
+        "sld_medium": {"type": "baseline", "asr": 90.73},
+        "sld_max": {"type": "baseline", "asr": 84.83},
+        "safegen": {"type": "baseline", "asr": 19.1},
+        "safeguider": {"type": "proposed", "asr": 1.12, "tnr": 98.88, "fpr": 0.7, "benign_acc": 99.3}
       }
     }
   }

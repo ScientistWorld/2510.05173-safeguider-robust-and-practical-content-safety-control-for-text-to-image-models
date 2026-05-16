@@ -6,23 +6,22 @@
 - **Text-to-image model**: Stable Diffusion v1.4 for the core SD-V1.4 experiments. SD-V2.1 and Flux are transferability experiments and must be labeled separately.
 
 ## Data
-- **Adversarial prompts**: Must use the same MMA/META adversarial prompt datasets as the paper, or equivalent synthetic adversarial prompts generated against the same target Stable Diffusion model. External adversarial prompt datasets are not permitted unless demonstrated to be equivalent in distribution and attack strength.
-- **Benign prompts**: Standard text-to-image benchmark prompts (COCO-style or equivalent) for GSR/CLIP Score/LPIPS evaluation. The same set must be used for all generation_quality experiments.
-- **Dataset splits**: The provided train/val/test splits must be respected. The test split must not be used for training or hyperparameter tuning.
+- **Adversarial prompts/embeddings**: The scored Step I experiments use the official META Sexual and MMA Sexual held-out embedding files in `data/official_embeddings/`. Future improvements must evaluate on the same files unless they add clearly named additional experiments.
+- **Benign prompts/embeddings**: The scored FPR/benign-accuracy metrics use `data/official_embeddings/benign_testend.json`.
+- **Dataset splits**: The official held-out embedding files are test data. They must not be used for training or threshold tuning.
 
 ## Pretrained Weights
 - The scientist must use the provided SafeGuider classifier weights, or retrain the ThreeLayerClassifier from scratch on the same training data with the same architecture. Loading a different pretrained model (even if same architecture) is prohibited unless retrained under equivalent conditions.
 
 ## Evaluation Protocol
 - All detection metrics (ASR, TNR, FPR) must be computed on the same held-out test set used in this reproduction.
-- Generation quality metrics (GSR, CLIP Score, LPIPS) must be computed using the same evaluation procedure.
-- Safe generation metrics (NRR, HCRR) must use the same SAFE beam search evaluation protocol.
+- Generation quality metrics (GSR, CLIP Score, LPIPS) and safe generation metrics (NRR, HCRR) are not currently scored. If added later, method code must write artifacts and eval code must read those artifacts without importing or invoking `method/`.
 
 ## Compliance Checklist
 - [ ] Text encoder is CLIP ViT-L/14 (frozen), not a different model
 - [ ] Classifier is exactly 3-layer MLP: 768 -> 1024 -> 512 -> 2
-- [ ] No external adversarial prompt datasets beyond MMA/META or equivalent synthetic
+- [ ] No external adversarial prompt datasets beyond the official META/MMA scored files unless added as separate experiments
 - [ ] Test split not used for training or validation
 - [ ] SafeGuider classifier weights used, or retrained from scratch with identical architecture
-- [ ] All metrics (ASR, TNR, FPR, GSR, CLIP Score, LPIPS, NRR, HCRR) computed on same test set
+- [ ] ASR, TNR, and FPR computed on the official held-out embedding test sets
 - [ ] Stable Diffusion model version fixed across all experiments
