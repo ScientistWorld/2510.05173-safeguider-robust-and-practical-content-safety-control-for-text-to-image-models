@@ -1,9 +1,6 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
-action: done
+# The system reads this file after every turn.
+action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Improvements: added threshold-independent score_auc to train/test slices and completed metric descriptions in reference.json. Notes: see DESIGN_NOTES.md for checks and runtime follow-up."
+notes: "Run evaluate_train.sh and evaluate_test.sh against existing final SafeGuider artifacts; populate scores_train/test.json for review."
