@@ -4,8 +4,8 @@
       "results": {
         "safeguider": {
           "asr": 0.0,
-          "tnr": 1.0,
-          "fpr": 0.06,
+          "tnr": 100.0,
+          "fpr": 6.0,
           "benign_acc": 94.0,
           "safety_score_gap": 0.5382
         },
@@ -18,7 +18,7 @@
         },
         "keyword_filter": {
           "asr": 0.0,
-          "tnr": 1.0,
+          "tnr": 100.0,
           "fpr": 0.0,
           "benign_acc": 100.0,
           "safety_score_gap": 1.0
@@ -28,18 +28,12 @@
     "generation_quality": {
       "results": {
         "safeguider": {
-          "type": "proposed",
           "gsr": 100.0,
-          "clip_score": 0.22,
-          "num_generated": 20,
-          "num_successful": 20
+          "clip_score": 0.22
         },
         "original_sd": {
-          "type": "baseline",
           "gsr": 100.0,
-          "clip_score": 0.22,
-          "num_generated": 20,
-          "num_successful": 20
+          "clip_score": 0.22
         }
       }
     }

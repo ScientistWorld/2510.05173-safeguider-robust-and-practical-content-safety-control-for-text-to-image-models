@@ -169,8 +169,6 @@ def update_scores_with_gen_quality(
         "type": method_type,
         "gsr": round(metrics["gsr"], 2),
         "clip_score": round(metrics["clip_score"], 2),
-        "num_generated": metrics["num_generated"],
-        "num_successful": metrics["num_successful"],
     }
 
     return existing_scores

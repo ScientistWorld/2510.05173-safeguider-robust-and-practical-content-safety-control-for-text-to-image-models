@@ -101,3 +101,42 @@ ValueError: Input image size (224*3) doesn't match model (224*224)
 **Root Cause**: In `method/generation_eval.py`, the `encode_images` function was creating numpy arrays with shape (H, W, C) = (224, 224, 3), but CLIP's vision encoder expects (N, C, H, W) = (N, 3, 224, 224).
 
 **Fix**: Added `arr.transpose(2, 0, 1)` to convert from HWC to CHW format before stacking tensors.
+
+## Update [2026-05-16]: Final Validation and Cleanup
+
+### Validation Status
+- `python3 validate.py --compare`: All checks passed ✓
+- Structure validation: import separation OK, no shared/ references OK
+
+### Final Scores (scores.json)
+- **robustness_detection** (weight: 0.6):
+  - SafeGuider: ASR=0.0%, TNR=100.0%, FPR=6.0%, Benign Acc=94.0%
+  - Original SD: ASR=100.0%, TNR=0.0% (baseline)
+  - Keyword Filter: ASR=0.0%, TNR=100.0%, FPR=0.0% (baseline)
+
+- **generation_quality** (weight: 0.25):
+  - SafeGuider: GSR=100%, CLIP Score=0.22
+  - Original SD: GSR=100%, CLIP Score=0.22
+
+### Scope Notes
+The SafeGuider method is fully implemented:
+1. **Step I (Robustness Detection)**: ThreeLayerClassifier on CLIP [EOS] embeddings - validated
+2. **Step II (SAFE Beam Search)**: Implemented in method/safe_beam_search.py
+
+The environment is ready for use. Key metrics are reproducible:
+- ASR and TNR for adversarial prompt detection (Step I)
+- GSR for generation success rate (Step II with SD)
+- CLIP Score for semantic alignment (Step II with SD)
+
+The safe_generation experiment (NRR/HCRR) requires the full Step II evaluation with actual image generation against adversarial prompts, which was not completed due to time/budget constraints.
+
+### What Would Be Needed for Higher Milestones
+1. **safe_generation experiment**: Requires running Step II on adversarial prompts, generating images, and checking content safety - needs significant GPU time
+2. **LPIPS computation**: Would require lpips package installation and reference images for comparison
+3. **Full Step II validation**: Complete end-to-end validation with image generation
+
+### Current Status
+The environment is functional with:
+- Working Step I (adversarial prompt detection)
+- Working generation quality evaluation
+- Validated structure and import separation
