@@ -1,6 +1,6 @@
 # The system reads this file after every turn.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run evaluate_train.sh and evaluate_test.sh against existing final SafeGuider artifacts; populate scores_train/test.json for review."
+notes: "Official embedding train/test split; 12 train metrics and 12 test metrics across META and MMA. Train/test gaps are small: META ASR equal with AUC gap -0.0353, MMA ASR +1.0 test points with AUC gap -0.104. No nulls or method mismatches."
