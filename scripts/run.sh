@@ -1,5 +1,5 @@
 #!/bin/bash
-# Validation job for the SafeGuider Step I/II reproduction package.
+# Validation job for the SafeGuider prompt-safety reproduction package.
 
 set -e
 
@@ -9,10 +9,6 @@ echo "======================================"
 echo "SafeGuider Reproduction Validation Job"
 echo "======================================"
 echo "Date: $(date)"
-
-export SAFE_BEAM_NUM_PROMPTS="${SAFE_BEAM_NUM_PROMPTS:-6}"
-export SAFE_BEAM_WIDTH="${SAFE_BEAM_WIDTH:-3}"
-export SAFE_BEAM_MAX_DEPTH="${SAFE_BEAM_MAX_DEPTH:-10}"
 
 bash scripts/reproduce.sh
 bash scripts/evaluate_train.sh

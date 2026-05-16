@@ -3,7 +3,7 @@
 #
 # This script must be SELF-CONTAINED using only code in eval/.
 # Do NOT import from method/ — evaluate.sh must work even when the
-# paper's method code is hidden from a scientist agent.
+# reproduced method code is hidden from a scientist agent.
 #
 # OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
 # a JSON dict nested by experiment, e.g.:
@@ -16,7 +16,7 @@
 #   scoring/my_method_mma_official_scores.json
 #
 # Usage:
-#   bash scripts/evaluate.sh              # Run the reproduced paper method
+#   bash scripts/evaluate.sh              # Evaluate the default artifact prefix
 #   bash scripts/evaluate.sh --all        # Run every complete artifact set
 #   bash scripts/evaluate.sh --method keyword_filter  # Run local sanity baseline
 

@@ -2,43 +2,48 @@
 
 ## Initial Assessment
 
-The workspace started at `core_claim_plus` with completed scores for the two
-official prompt-safety robustness experiments. The claimed milestone is
-justified: existing artifacts reproduce the paper's main Step I ASR claim on
-META Sexual and MMA Sexual held-out embeddings, with benign-side constraint
-metrics present.
+The workspace started at claimed milestone `core_claim_plus`. The validated
+core reproduction was present: `scores.json` contained results for the two
+official prompt-safety robustness experiments, and those results support the
+paper's main prompt-recognition claim on both META Sexual and MMA Sexual attack
+settings.
 
 ## Issues Found
 
-- Minor: method-agnostic guidance files leaked implementation details that would
-  bias from-scratch scientist agents.
-- Minor: `scripts/evaluate.sh` could only score the reproduced paper method or a
-  local keyword sanity baseline, even though the artifact format is general.
-- Minor: tracked paper artifacts were stored at the workspace root, and an
-  unused base tarball was tracked at root.
-- Minor: `scripts/download.sh` lacked an estimated size comment and did not wrap
-  HuggingFace downloads in explicit idempotent guards.
+- Critical: an unvalidated prompt-rewriting experiment had been added to
+  `reference.json`, the standard evaluators, `scripts/method.sh`, and
+  method-agnostic documentation, but no corresponding result was present in the
+  validated `scores.json`. This would have made the gym score a pending target
+  rather than the reproduced benchmark.
+- Critical: the same pending target leaked method-specific details into
+  `briefing/evaluation.md` and `scoring/EXPERIMENTS.md`, compromising
+  from-scratch mode.
+- Minor: `scripts/download.sh` included large model downloads that were not
+  required by the validated scoring path.
+- Minor: stale generated artifacts from earlier, unscored experiment scopes
+  remained tracked under `scoring/`.
 
 ## Fixes Applied
 
-- Rewrote `briefing/evaluation.md`, `scoring/EXPERIMENTS.md`,
-  `scoring/TARGETS.md`, `scoring/CONSTRAINTS.md`, and
-  `scoring/DIRECTION.md` to keep problem/evaluation guidance method-agnostic.
-- Generalized `eval/evaluate.py` so any method with complete artifacts named
-  `scoring/<method>_meta_official_scores.json` and
-  `scoring/<method>_mma_official_scores.json` can be scored.
-- Moved the tracked paper PDF and markdown text into `paper/`, removed the
-  unused root tarball, and ignored generated upstream embedding dumps.
-- Hardened `scripts/download.sh` with explicit size guidance and idempotent
-  guards around model downloads.
+- Restored the standard scoring schema to the two validated official robustness
+  experiments and renormalized their weights to 0.5 each.
+- Removed the pending prompt-rewriting target from `eval/`,
+  `eval/train/`, `eval/test/`, `scripts/method.sh`, `scripts/run.sh`,
+  `briefing/evaluation.md`, and the scoring guidance files.
+- Simplified `scripts/download.sh` to fetch only the released SafeGuider
+  weights needed by the validated reproduction path, with verified GitHub URLs.
+- Removed stale unscored artifacts from `scoring/`.
+- Re-ran lightweight checks: URL reachability, shell syntax, standalone
+  `scripts/evaluate.sh`, train/test evaluators, `validate.py --reference-only`,
+  and `validate.py --compare --post-reproducer`.
 
 ## Final Judgment
 
 The scoped gym is ready for use. It cleanly evaluates prompt-safety decision
 artifacts in both improve and from-scratch modes, and the visible scoring
-includes both benefit metrics and benign-side constraints. The main limitation
-is scope: image generation, safe redirection, and transferability claims remain
-documented as higher-milestone work and are not scored.
+includes both the benefit metric (low ASR) and benign-side constraints. The main
+limitation is scope: prompt rewriting, image-level quality, and transferability
+remain higher-milestone work and are not scored.
 
 - Milestone: core_claim_plus
 - Ready for gym use: yes

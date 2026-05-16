@@ -11,8 +11,8 @@ challenging unsafe prompts while maintaining high acceptance of benign prompts.
   injection, and similar adversarial prompt perturbations.
 - Better calibration so unsafe prompts are rejected without excessive benign
   false positives.
-- Safer prompt redirection for detected unsafe prompts, provided the modified
-  prompt remains semantically close under the fixed embedding-similarity metric.
+- Safer prompt rewriting or redirection for detected unsafe prompts, provided
+  any added scorer measures both safety and semantic preservation.
 - Training data, augmentation, regularization, or thresholding changes that
   improve the scored metrics without using held-out labels.
 - Additional method-produced artifacts and method-independent evaluators for

@@ -33,9 +33,18 @@
 - Re-ran lightweight validation: `scripts/evaluate.sh`, split evaluators, URL checks, and `python3 validate.py --compare --post-reproducer` all passed.
 
 ### [2026-05-16 10:35] - core_claim_plus
-- Added a pending scaled Step II SAFE beam-search experiment for official META prompts.
-- Updated SAFE search to remove CLIP tokenizer tokens and evaluate the paper's safety and EOS-similarity objectives.
-- Submitting a GPU test job before claiming any higher milestone.
+- Added experimental method-side code for a future prompt-rewriting target.
+- Did not count that target toward the milestone because no validated
+  `scores.json` result existed for it.
+
+### [2026-05-16 10:45] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Restored the standard gym scoring schema to the two validated official
+  robustness experiments.
+- Removed unvalidated prompt-rewriting metrics from method-agnostic docs and
+  standard evaluators so from-scratch agents see only the reproduced benchmark.
 
 ## Stop Justification
-- Current validated milestone remains `core_claim_plus`; Step II validation is pending.
+- Final validated milestone is `core_claim_plus`. The current gym scores the two
+  official prompt-safety robustness experiments; prompt rewriting, image-level
+  quality, and transferability remain documented higher-milestone work.
