@@ -447,6 +447,33 @@ method-independent evaluation code.
 
 </details>
 
+### Iteration 6: gpt-5.5 (designer_stage_3)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 2m | **GPU**: 0.0h
+- **Jobs**: 23 total (15 completed, 4 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-16 07:53] - core_claim
+- SafeGuider Step I uses the paper's CLIP [EOS] embedding recognizer with the released SD1.4 classifier weights.
+- Reproduced the core robustness claim on packaged mixed, symbol-injection, and vocabulary-substitution prompt sets.
+- Normalized scoring units and validated the evaluator locally with `python3 validate.py --compare`.
+
+### [2026-05-16 08:30] - core_claim
+- Continuation audit found the previous scored prompt sets were too small and post-reproducer validation failed against paper ASR values.
+- Reworked the scored target to official SafeGuider META and MMA held-out embedding files.
+- Pending compute validation will determine whether the milestone can be restored to `core_claim_plus`.
+
+### [2026-05-16 08:45] - core_claim_plus
+- Compute job `33af9db3-7d0` ran the packaged reproduction pipeline in the container on a CPU test node.
+- Reproduced SafeGuider Step I on official META Sexual embeddings with ASR 1.448% versus the paper's 2.05%.
+- Reproduced SafeGuider Step I on official MMA Sexual embeddings with ASR 1.000% versus the paper's 1.12%.
+- Constraint metrics are measured on the official benign embedding set: benign accuracy 95.5904% and FPR 4.4096%.
+- `python3 validate.py --compare --post-reproducer` passed after the job.
+
+</details>
+
 
 ---
 
