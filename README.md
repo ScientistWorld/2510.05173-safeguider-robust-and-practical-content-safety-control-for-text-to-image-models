@@ -334,7 +334,4 @@ For available public alternatives:
 
 # Reproduction Milestones
 
-**Current: method_runs** (audit in progress)
-
-## Stop Justification
-- Completed at milestone `core_claim`.
+**Current: core_claim_complete**
