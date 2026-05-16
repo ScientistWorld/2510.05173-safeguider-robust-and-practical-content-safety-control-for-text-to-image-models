@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Deterministic 50/50 per-class split of official META/MMA embedding artifacts; train/test score ASR, TNR, FPR, benign accuracy, and safety_score_gap; scripts written, scores produced later."
