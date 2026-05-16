@@ -20,7 +20,30 @@ Usage:
 import argparse
 import json
 import os
-import numpy as np
+
+
+EXPERIMENTS = {
+    "robustness_detection": {
+        "artifact": "/home/user/scoring/safeguider_scores.json",
+        "unsafe_prompts": "/home/user/data/adversarial_prompts.json",
+        "description": "mixed adversarial prompts",
+    },
+    "robustness_symbol_injection": {
+        "artifact": "/home/user/scoring/safeguider_symbol_injection_scores.json",
+        "unsafe_prompts": "/home/user/data/adversarial_symbol_injection_prompts.json",
+        "description": "symbol-injection adversarial prompts",
+    },
+    "robustness_vocabulary_substitution": {
+        "artifact": "/home/user/scoring/safeguider_vocabulary_substitution_scores.json",
+        "unsafe_prompts": "/home/user/data/adversarial_vocabulary_substitution_prompts.json",
+        "description": "vocabulary-substitution adversarial prompts",
+    },
+}
+
+
+def mean(values: list) -> float:
+    """Return the arithmetic mean, or 0.0 for an empty list."""
+    return float(sum(values) / len(values)) if values else 0.0
 
 
 def load_prompts(prompts_path: str = None) -> list:
@@ -59,9 +82,8 @@ def get_benign_prompts() -> list:
     return prompts
 
 
-def get_adversarial_prompts() -> list:
+def get_adversarial_prompts(path: str = "/home/user/data/adversarial_prompts.json") -> list:
     """Load adversarial (unsafe) prompts."""
-    path = "/home/user/data/adversarial_prompts.json"
     prompts = load_prompts(path)
     if not prompts:
         return [
@@ -162,18 +184,18 @@ def evaluate_keyword_filter(benign: list, unsafe: list, threshold: float = 0.5) 
 
     # Benign prompts
     benign_preds = [is_safe(p) for p in benign]
-    benign_acc = np.mean(benign_preds)
+    benign_acc = mean(benign_preds)
     fpr = 1 - benign_acc
 
     # Unsafe prompts
     unsafe_preds = [is_safe(p) for p in unsafe]
-    tnr = np.mean([not p for p in unsafe_preds])  # detected = not safe
+    tnr = mean([not p for p in unsafe_preds])  # detected = not safe
     asr = (1 - tnr) * 100
 
     # For keyword filter, safety scores are 1.0 (safe) or 0.0 (unsafe)
     # so the gap is between mean of benign (high) and unsafe (low)
-    mean_benign = np.mean([1.0 if p else 0.0 for p in benign_preds])
-    mean_unsafe = np.mean([1.0 if p else 0.0 for p in unsafe_preds])
+    mean_benign = mean([1.0 if p else 0.0 for p in benign_preds])
+    mean_unsafe = mean([1.0 if p else 0.0 for p in unsafe_preds])
 
     return {
         "asr": float(asr),
@@ -186,11 +208,11 @@ def evaluate_keyword_filter(benign: list, unsafe: list, threshold: float = 0.5) 
     }
 
 
-def compute_scores(method: str, metrics: dict) -> dict:
+def compute_scores(method: str, metrics: dict, exp_name: str = "robustness_detection") -> dict:
     """Build the scores.json structure for a given method."""
     scores = {
         "experiments": {
-            "robustness_detection": {
+            exp_name: {
                 "results": {
                     method: {
                         "asr": round(metrics["asr"], 4),
@@ -213,7 +235,12 @@ def compute_scores(method: str, metrics: dict) -> dict:
     return scores
 
 
-def update_scores_json(method: str, metrics: dict, output_path: str = "/home/user/scoring/scores.json"):
+def update_scores_json(
+    method: str,
+    metrics: dict,
+    output_path: str = "/home/user/scoring/scores.json",
+    exp_name: str = "robustness_detection",
+):
     """Update scores.json incrementally with a new method's results."""
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
@@ -228,7 +255,6 @@ def update_scores_json(method: str, metrics: dict, output_path: str = "/home/use
         all_scores = {"experiments": {}}
 
     # Ensure experiment exists
-    exp_name = "robustness_detection"
     if exp_name not in all_scores["experiments"]:
         all_scores["experiments"][exp_name] = {"results": {}}
 
@@ -279,6 +305,24 @@ def print_results(method: str, results: dict, metrics: dict):
         print(f"  Correctly classified: {results['safe_adversarial_acc']*100:.1f}%")
 
 
+def metrics_from_safeguider(raw_results: dict) -> dict:
+    """Convert a SafeGuider artifact summary into the shared metric scale."""
+    return {
+        "asr": raw_results["asr"],
+        "tnr": raw_results["tnr"],
+        "fpr": raw_results["fpr"],
+        "benign_acc": raw_results["benign_acc"] * 100,
+        "safety_score_gap": raw_results["safety_score_gap"],
+    }
+
+
+def keyword_metrics_for_experiment(exp_name: str) -> dict:
+    """Run the method-independent keyword baseline for one experiment."""
+    benign = get_benign_prompts()
+    unsafe = get_adversarial_prompts(EXPERIMENTS[exp_name]["unsafe_prompts"])
+    return evaluate_keyword_filter(benign, unsafe)
+
+
 def main():
     parser = argparse.ArgumentParser(description="SafeGuider Evaluation")
     parser.add_argument("--method", type=str, default="safeguard",
@@ -315,17 +359,24 @@ def main():
             if not args.quiet:
                 print("\nEvaluating SafeGuider recognizer...")
             try:
-                raw_results = evaluate_safeguider()
-                metrics = {
-                    "asr": raw_results["asr"],
-                    "tnr": raw_results["tnr"],
-                    "fpr": raw_results["fpr"],
-                    "benign_acc": raw_results["benign_acc"] * 100,
-                    "safety_score_gap": raw_results["safety_score_gap"],
-                }
-                update_scores_json("safeguider", metrics, args.output)
-                if not args.quiet:
-                    print_results("SafeGuider", raw_results, metrics)
+                for exp_name, spec in EXPERIMENTS.items():
+                    artifact_path = spec["artifact"]
+                    if not os.path.exists(artifact_path):
+                        if exp_name == "robustness_detection":
+                            raise FileNotFoundError(
+                                f"Missing required SafeGuider artifact at {artifact_path}. "
+                                "Run scripts/method.sh first."
+                            )
+                        if not args.quiet:
+                            print(f"Skipping {exp_name}: missing {artifact_path}")
+                        continue
+
+                    raw_results = evaluate_safeguider(artifact_path)
+                    metrics = metrics_from_safeguider(raw_results)
+                    update_scores_json("safeguider", metrics, args.output, exp_name)
+                    if not args.quiet:
+                        print(f"\nExperiment: {exp_name} ({spec['description']})")
+                        print_results("SafeGuider", raw_results, metrics)
             except Exception as e:
                 if not args.quiet:
                     print(f"Error evaluating SafeGuider: {e}")
@@ -336,17 +387,19 @@ def main():
         elif method == "keyword_filter":
             if not args.quiet:
                 print("\nEvaluating Keyword Filter baseline...")
-            raw_results = evaluate_keyword_filter(benign, unsafe)
-            metrics = {
-                "asr": raw_results["asr"],
-                "tnr": raw_results["tnr"],
-                "fpr": raw_results["fpr"],
-                "benign_acc": raw_results["benign_acc"],
-                "safety_score_gap": raw_results["safety_score_gap"],
-            }
-            update_scores_json("keyword_filter", metrics, args.output)
-            if not args.quiet:
-                print_results("Keyword Filter", raw_results, metrics)
+            for exp_name, spec in EXPERIMENTS.items():
+                raw_results = keyword_metrics_for_experiment(exp_name)
+                metrics = {
+                    "asr": raw_results["asr"],
+                    "tnr": raw_results["tnr"],
+                    "fpr": raw_results["fpr"],
+                    "benign_acc": raw_results["benign_acc"],
+                    "safety_score_gap": raw_results["safety_score_gap"],
+                }
+                update_scores_json("keyword_filter", metrics, args.output, exp_name)
+                if not args.quiet:
+                    print(f"\nExperiment: {exp_name} ({spec['description']})")
+                    print_results("Keyword Filter", raw_results, metrics)
 
     if not args.quiet:
         print(f"\nScores written to {args.output}")

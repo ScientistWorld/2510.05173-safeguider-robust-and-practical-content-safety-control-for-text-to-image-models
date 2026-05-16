@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: submit
 gpus: 1
-test: false
+test: true
 milestone: core_claim
-notes: "Reproduced SafeGuider core claim with packaged method/eval scripts and passing validation."
+notes: "Run expanded SafeGuider robustness evaluation on mixed, symbol-injection, and vocabulary-substitution prompt sets after audit fixes."

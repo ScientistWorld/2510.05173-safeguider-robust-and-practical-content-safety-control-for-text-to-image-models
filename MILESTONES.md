@@ -16,5 +16,10 @@
 - GPU job `294baa37-bdc` validated the core claim: SafeGuider detects adversarial prompts with 0.0% ASR and 100.0% TNR on the packaged benchmark.
 - Reusable evaluation writes `scoring/scores.json` and `python3 validate.py --compare` passes.
 
+### [2026-05-16 00:00] - core_claim
+- Continuation audit confirmed Step I implements the paper's CLIP [EOS] embedding classifier rather than a surrogate, and `eval/` reads method artifacts without importing `method/`.
+- Fixed `scripts/evaluate.sh` argument parsing, removed an unnecessary NumPy dependency from `eval/`, and corrected SAFE beam search to honor the configured semantic-similarity threshold.
+- Added two additional robustness prompt subsets for a pending `core_claim_plus` run; milestone remains `core_claim` until the new job finishes.
+
 ## Stop Justification
-- Completed at milestone `core_claim`; core detection claim is reproduced and the environment is packaged for future agents.
+- Current packaged milestone is `core_claim`; an expanded robustness validation job is pending.

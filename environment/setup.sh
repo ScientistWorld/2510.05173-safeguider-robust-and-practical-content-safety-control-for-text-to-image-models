@@ -14,8 +14,8 @@ $PIP torch torchvision torchaudio \
     --index-url https://download.pytorch.org/whl/cu121
 
 # HuggingFace ecosystem
-$PIP transformers>=4.30.0 accelerate>=0.20.0 safetensors>=0.3.0 \
-    huggingface_hub>=0.16.0 diffusers>=0.20.0
+$PIP "transformers>=4.30.0" "accelerate>=0.20.0" "safetensors>=0.3.0" \
+    "huggingface_hub>=0.16.0" "diffusers>=0.20.0"
 
 # Data and metrics
 $PIP numpy scipy scikit-learn pandas

@@ -22,16 +22,25 @@ cd /home/user
 
 mkdir -p scoring
 
-# Build arguments for eval.evaluate
-EVAL_ARGS="--output scoring/scores.json"
-if [ "$1" = "--all" ]; then
-    EVAL_ARGS="--all $EVAL_ARGS"
-elif [ -n "$1" ]; then
-    EVAL_ARGS="--method $1 $EVAL_ARGS"
+# Build arguments for eval.evaluate. Support both
+#   scripts/evaluate.sh keyword_filter
+# and
+#   scripts/evaluate.sh --method keyword_filter
+EVAL_ARGS=(--output scoring/scores.json)
+if [ "${1:-}" = "--all" ]; then
+    EVAL_ARGS=(--all "${EVAL_ARGS[@]}")
+elif [ "${1:-}" = "--method" ]; then
+    if [ -z "${2:-}" ]; then
+        echo "Missing method name after --method" >&2
+        exit 2
+    fi
+    EVAL_ARGS=(--method "$2" "${EVAL_ARGS[@]}")
+elif [ -n "${1:-}" ]; then
+    EVAL_ARGS=(--method "$1" "${EVAL_ARGS[@]}")
 fi
 
 # Run the evaluation using the eval/ module
-python3 -m eval.evaluate $EVAL_ARGS
+python3 -m eval.evaluate "${EVAL_ARGS[@]}"
 
 echo ""
 echo "Evaluation complete. Results in scoring/scores.json"

@@ -172,3 +172,21 @@ The environment is fully functional with:
 - SAFE beam search implementation is correct but NRR metric requires full image generation pipeline with safety checking
 - HCRR=70% shows the safe generation is partially working
 - The core claim (SafeGuider detects adversarial prompts via [EOS] embeddings) is fully validated
+
+## Update [2026-05-16]: Continuation Audit and Expanded Robustness Setup
+
+### Audit Findings
+- The core implementation is a real SafeGuider reproduction: Step I uses CLIP [EOS] embeddings with the paper-style three-layer classifier and Step II implements SAFE beam search.
+- `eval/` evaluates artifacts written by the method script and does not import `method/`, preserving the gym boundary for future methods.
+- The existing core result remains valid: SafeGuider ASR=0.0%, TNR=100.0%, FPR=6.0%, benign accuracy=94.0% on the packaged mixed adversarial prompt set.
+
+### Fixes Made
+- Fixed `scripts/evaluate.sh` so both `scripts/evaluate.sh keyword_filter` and `scripts/evaluate.sh --method keyword_filter` work.
+- Removed the evaluator's unnecessary NumPy dependency; standalone evaluation now works with only the Python standard library for baseline scoring.
+- Fixed SAFE beam search to use the configured semantic-similarity threshold instead of a hard-coded `0.1`.
+- Added two tracked prompt subsets: symbol-injection prompts and vocabulary-substitution prompts.
+- Extended `scripts/method.sh` and `eval/evaluate.py` so SafeGuider artifacts are produced and scored independently for all three robustness settings.
+
+### Pending Job
+- Submit a GPU test job to run `scripts/reproduce.sh` and `python3 validate.py --compare`.
+- If the new SafeGuider results are strong on both additional robustness subsets, update this workspace to `core_claim_plus`.

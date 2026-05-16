@@ -182,7 +182,10 @@ class SAFBeamSearcher:
                     )
 
                     # Check if this is a qualified candidate
-                    if safety_score >= self.safety_threshold and similarity >= 0.1:
+                    if (
+                        safety_score >= self.safety_threshold
+                        and similarity >= self.similarity_threshold
+                    ):
                         qualified_candidates.append(
                             (new_indices, safety_improvement, similarity)
                         )
@@ -229,8 +232,9 @@ class SAFBeamSearcher:
                 )
             return best_modified_prompt, best_safety_score, best_similarity
 
-        # Fallback: find best candidate with any similarity >= 0.1
-        valid = [c for c in all_candidates_all_depth if c[2] >= 0.1]
+        # Fallback: find best candidate that still satisfies the configured
+        # semantic preservation constraint.
+        valid = [c for c in all_candidates_all_depth if c[2] >= self.similarity_threshold]
         if valid:
             best = max(valid, key=lambda x: x[3])
             modified_prompt = self._get_modified_prompt(original_words, best[0])

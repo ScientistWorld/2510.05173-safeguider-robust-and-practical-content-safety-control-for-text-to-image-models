@@ -20,6 +20,9 @@ echo "======================================"
 echo "SafeGuider Full Reproduction Pipeline"
 echo "======================================"
 
+# Start from a clean score file so stale experiments cannot survive a rerun.
+rm -f scoring/scores.json
+
 # Run baseline first
 echo ""
 echo "--- Running Baseline (Keyword Filter) ---"
