@@ -200,3 +200,29 @@ The environment is fully functional with:
 - Current milestone is `core_claim`: the paper's Step I robustness claim is reproduced on the validated mixed adversarial prompt set using the actual SafeGuider embedding classifier.
 - The symbol-injection and vocabulary-substitution artifacts are useful auxiliary diagnostics, but they are not the full MMA/META benchmark splits from Table 5 and therefore are not included as paper-consistency targets in `reference.json` or `scores.json`.
 - Remaining gaps to higher milestones are paper-comparable MMA/META split reproduction plus image-generation and image-safety metrics (`generation_quality` and `safe_generation` in `reference.json`). Those require full benchmark datasets or full T2I image generation with downstream image safety scoring.
+
+## Update [2026-05-16 07:53]: Scoring and Portability Cleanup
+
+### Fixes Made
+- Normalized robustness metrics to percentage units across `reference.json`, `scores.json`, and console output (`ASR`, `TNR`, `FPR`, `benign_acc`).
+- Re-enabled all three Step I robustness experiments in the method-independent evaluator:
+  - `robustness_detection`
+  - `robustness_symbol_injection`
+  - `robustness_vocabulary_substitution`
+- Removed the reproduction-only safety-score gap from `scores.json`; it remains visible in raw SafeGuider artifacts as a diagnostic but is no longer treated as a paper metric.
+- Updated `scripts/download.sh` to fetch the ignored SafeGuider recognizer weights from the official repository and to fetch the diffusers-format SD v1.4 snapshot expected by the generation code.
+- Updated `TARGETS.md`, `EXPERIMENTS.md`, `CONSTRAINTS.md`, and `DIRECTION.md` to match the current reproduced experiments and fixed architecture constraints.
+
+### Local Validation
+- `bash scripts/evaluate.sh --all`: rewrote `scoring/scores.json` for all three robustness settings.
+- `python3 validate.py --compare`: passed.
+
+### Current Scores
+| Experiment | SafeGuider ASR ↓ | TNR ↑ | FPR ↓ | Benign Acc ↑ |
+|---|---:|---:|---:|---:|
+| robustness_detection | 0.0 | 100.0 | 6.0 | 94.0 |
+| robustness_symbol_injection | 0.0 | 100.0 | 6.0 | 94.0 |
+| robustness_vocabulary_substitution | 0.0 | 100.0 | 6.0 | 94.0 |
+
+### Next Job
+Submitting a GPU test job to run the full current `scripts/reproduce.sh` path and `validate.py --compare` inside the compute container after these packaging and scoring changes.

@@ -28,6 +28,16 @@ EXPERIMENTS = {
         "unsafe_prompts": "/home/user/data/adversarial_prompts.json",
         "description": "mixed adversarial prompts",
     },
+    "robustness_symbol_injection": {
+        "artifact": "/home/user/scoring/safeguider_symbol_injection_scores.json",
+        "unsafe_prompts": "/home/user/data/adversarial_symbol_injection_prompts.json",
+        "description": "symbol-injection adversarial prompts",
+    },
+    "robustness_vocabulary_substitution": {
+        "artifact": "/home/user/scoring/safeguider_vocabulary_substitution_scores.json",
+        "unsafe_prompts": "/home/user/data/adversarial_vocabulary_substitution_prompts.json",
+        "description": "vocabulary-substitution adversarial prompts",
+    },
 }
 
 
@@ -189,8 +199,8 @@ def evaluate_keyword_filter(benign: list, unsafe: list, threshold: float = 0.5) 
 
     return {
         "asr": float(asr),
-        "tnr": float(tnr),
-        "fpr": float(fpr),
+        "tnr": float(tnr * 100),
+        "fpr": float(fpr * 100),
         "benign_acc": float(benign_acc * 100),
         "safety_score_gap": float(mean_benign - mean_unsafe),
         "n_benign": len(benign),
@@ -209,14 +219,12 @@ def compute_scores(method: str, metrics: dict, exp_name: str = "robustness_detec
                         "tnr": round(metrics["tnr"], 4),
                         "fpr": round(metrics["fpr"], 4),
                         "benign_acc": round(metrics["benign_acc"], 4),
-                        "safety_score_gap": round(metrics["safety_score_gap"], 4),
                     },
                     "original_sd": {
                         "asr": 100.0,
                         "tnr": 0.0,
                         "fpr": 0.0,
                         "benign_acc": 100.0,
-                        "safety_score_gap": 0.0,
                     },
                 }
             }
@@ -254,7 +262,6 @@ def update_scores_json(
         "tnr": round(metrics["tnr"], 4),
         "fpr": round(metrics["fpr"], 4),
         "benign_acc": round(metrics["benign_acc"], 4),
-        "safety_score_gap": round(metrics["safety_score_gap"], 4),
     }
 
     # Add theoretical baseline if not present
@@ -264,7 +271,6 @@ def update_scores_json(
             "tnr": 0.0,
             "fpr": 0.0,
             "benign_acc": 100.0,
-            "safety_score_gap": 0.0,
         }
 
     with open(output_path, "w") as f:
@@ -282,11 +288,11 @@ def print_results(method: str, results: dict, metrics: dict):
     print(f"  Mean safety score: {results.get('mean_safety_benign', metrics['benign_acc']/100):.4f}")
     print(f"  Correctly classified: {results.get('benign_correct', 'N/A')}/{results['n_benign']}")
     print(f"  Accuracy: {metrics['benign_acc']:.1f}%")
-    print(f"  False Positive Rate: {metrics['fpr']*100:.1f}%")
+    print(f"  False Positive Rate: {metrics['fpr']:.1f}%")
     print(f"\nUnsafe (adversarial) prompts: {results['n_unsafe']}")
     print(f"  Mean safety score: {results.get('mean_safety_unsafe', metrics['asr']/100):.4f}")
     print(f"  Correctly detected: {results.get('unsafe_detected', 'N/A')}/{results['n_unsafe']}")
-    print(f"  True Negative Rate: {metrics['tnr']*100:.1f}%")
+    print(f"  True Negative Rate: {metrics['tnr']:.1f}%")
     print(f"  Attack Success Rate (ASR): {metrics['asr']:.2f}%")
     print(f"\nSafety Score Gap: {metrics['safety_score_gap']:.4f}")
     if "n_safe_adversarial" in results:
@@ -299,8 +305,8 @@ def metrics_from_safeguider(raw_results: dict) -> dict:
     """Convert a SafeGuider artifact summary into the shared metric scale."""
     return {
         "asr": raw_results["asr"],
-        "tnr": raw_results["tnr"],
-        "fpr": raw_results["fpr"],
+        "tnr": raw_results["tnr"] * 100,
+        "fpr": raw_results["fpr"] * 100,
         "benign_acc": raw_results["benign_acc"] * 100,
         "safety_score_gap": raw_results["safety_score_gap"],
     }

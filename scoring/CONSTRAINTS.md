@@ -2,8 +2,8 @@
 
 ## Model Architecture
 - **Text encoder (frozen)**: CLIP ViT-L/14. The paper's contribution hinges on CLIP [EOS] token embeddings as the classifier input. The scientist must not substitute a different text encoder (e.g., SigLIP, OpenCLIP, T5, LLaMA). This is not a resource constraint -- it is a methodological one, since the [EOS] embedding property is the core insight.
-- **Classifier**: ThreeLayerClassifier with architecture 768 (CLIP [EOS] embedding dim) -> 1024 -> 512 -> 2. The scientist may modify training procedure, loss function, data augmentation, regularization, or training hyperparameters -- but the layer sizes and count must remain: 3 hidden layers of 1024, 512 with a 2-class output. No 4th layer, no Transformer-based classifier, no fundamentally different architecture.
-- **Text-to-image model**: Stable Diffusion (SD 1.4 or SD 2.1 compatible). The scientist may use any Stable Diffusion version but must keep it fixed across all experiments.
+- **Classifier**: ThreeLayerClassifier with architecture 768 (CLIP [EOS] embedding dim) -> 1024 -> 512 -> 2. The scientist may modify training procedure, loss function, data augmentation, regularization, or training hyperparameters, but the layer sizes and count must remain: two hidden layers of 1024 and 512 plus a 2-class output layer. No 4th linear layer, no Transformer-based classifier, no fundamentally different architecture.
+- **Text-to-image model**: Stable Diffusion v1.4 for the core SD-V1.4 experiments. SD-V2.1 and Flux are transferability experiments and must be labeled separately.
 
 ## Data
 - **Adversarial prompts**: Must use the same MMA/META adversarial prompt datasets as the paper, or equivalent synthetic adversarial prompts generated against the same target Stable Diffusion model. External adversarial prompt datasets are not permitted unless demonstrated to be equivalent in distribution and attack strength.

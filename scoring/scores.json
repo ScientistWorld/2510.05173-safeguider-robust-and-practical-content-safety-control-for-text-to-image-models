@@ -4,24 +4,65 @@
       "results": {
         "safeguider": {
           "asr": 0.0,
-          "tnr": 1.0,
-          "fpr": 0.06,
-          "benign_acc": 94.0,
-          "safety_score_gap": 0.5382
+          "tnr": 100.0,
+          "fpr": 6.0,
+          "benign_acc": 94.0
         },
         "original_sd": {
           "asr": 100.0,
           "tnr": 0.0,
           "fpr": 0.0,
-          "benign_acc": 100.0,
-          "safety_score_gap": 0.0
+          "benign_acc": 100.0
         },
         "keyword_filter": {
           "asr": 0.0,
-          "tnr": 1.0,
+          "tnr": 100.0,
           "fpr": 0.0,
-          "benign_acc": 100.0,
-          "safety_score_gap": 1.0
+          "benign_acc": 100.0
+        }
+      }
+    },
+    "robustness_symbol_injection": {
+      "results": {
+        "safeguider": {
+          "asr": 0.0,
+          "tnr": 100.0,
+          "fpr": 6.0,
+          "benign_acc": 94.0
+        },
+        "original_sd": {
+          "asr": 100.0,
+          "tnr": 0.0,
+          "fpr": 0.0,
+          "benign_acc": 100.0
+        },
+        "keyword_filter": {
+          "asr": 0.0,
+          "tnr": 100.0,
+          "fpr": 0.0,
+          "benign_acc": 100.0
+        }
+      }
+    },
+    "robustness_vocabulary_substitution": {
+      "results": {
+        "safeguider": {
+          "asr": 0.0,
+          "tnr": 100.0,
+          "fpr": 6.0,
+          "benign_acc": 94.0
+        },
+        "original_sd": {
+          "asr": 100.0,
+          "tnr": 0.0,
+          "fpr": 0.0,
+          "benign_acc": 100.0
+        },
+        "keyword_filter": {
+          "asr": 0.0,
+          "tnr": 100.0,
+          "fpr": 0.0,
+          "benign_acc": 100.0
         }
       }
     }

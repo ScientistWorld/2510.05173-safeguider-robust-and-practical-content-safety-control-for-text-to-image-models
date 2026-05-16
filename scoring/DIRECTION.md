@@ -11,7 +11,7 @@ The scientist may pursue improvements along any of the following axes:
 
 **Detection robustness (Step I):**
 - Improving classifier training (loss functions, data augmentation, curriculum learning, adversarial training on the classifier itself)
-- Modifying the 3-layer MLP within its architectural bounds (layer widths, activation functions, dropout, normalization)
+- Modifying training-time choices around the fixed three-linear-layer MLP, such as activation functions, dropout, normalization, thresholds, and optimization schedule. The 768 -> 1024 -> 512 -> 2 layer widths are fixed for comparability.
 - Improving the quality or diversity of training data for the classifier
 - Threshold tuning for the classification decision boundary
 
