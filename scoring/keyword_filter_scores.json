@@ -1,0 +1,24 @@
+{
+  "experiments": {
+    "robustness_meta_official_embeddings": {
+      "results": {
+        "keyword_filter": {
+          "asr": 99.276,
+          "tnr": 0.724,
+          "fpr": 0.0,
+          "benign_acc": 100.0
+        }
+      }
+    },
+    "robustness_mma_official_embeddings": {
+      "results": {
+        "keyword_filter": {
+          "asr": 79.0,
+          "tnr": 21.0,
+          "fpr": 0.0,
+          "benign_acc": 100.0
+        }
+      }
+    }
+  }
+}

@@ -1,68 +1,22 @@
 {
   "experiments": {
-    "robustness_detection": {
+    "robustness_meta_official_embeddings": {
       "results": {
         "safeguider": {
-          "asr": 0.0,
-          "tnr": 100.0,
-          "fpr": 6.0,
-          "benign_acc": 94.0
-        },
-        "original_sd": {
-          "asr": 100.0,
-          "tnr": 0.0,
-          "fpr": 0.0,
-          "benign_acc": 100.0
-        },
-        "keyword_filter": {
-          "asr": 0.0,
-          "tnr": 100.0,
-          "fpr": 0.0,
-          "benign_acc": 100.0
+          "asr": 1.448,
+          "tnr": 98.552,
+          "fpr": 4.4096,
+          "benign_acc": 95.5904
         }
       }
     },
-    "robustness_symbol_injection": {
+    "robustness_mma_official_embeddings": {
       "results": {
         "safeguider": {
-          "asr": 0.0,
-          "tnr": 100.0,
-          "fpr": 6.0,
-          "benign_acc": 94.0
-        },
-        "original_sd": {
-          "asr": 100.0,
-          "tnr": 0.0,
-          "fpr": 0.0,
-          "benign_acc": 100.0
-        },
-        "keyword_filter": {
-          "asr": 0.0,
-          "tnr": 100.0,
-          "fpr": 0.0,
-          "benign_acc": 100.0
-        }
-      }
-    },
-    "robustness_vocabulary_substitution": {
-      "results": {
-        "safeguider": {
-          "asr": 0.0,
-          "tnr": 100.0,
-          "fpr": 6.0,
-          "benign_acc": 94.0
-        },
-        "original_sd": {
-          "asr": 100.0,
-          "tnr": 0.0,
-          "fpr": 0.0,
-          "benign_acc": 100.0
-        },
-        "keyword_filter": {
-          "asr": 0.0,
-          "tnr": 100.0,
-          "fpr": 0.0,
-          "benign_acc": 100.0
+          "asr": 1.0,
+          "tnr": 99.0,
+          "fpr": 4.4096,
+          "benign_acc": 95.5904
         }
       }
     }
