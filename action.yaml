@@ -4,5 +4,5 @@
 action: done
 gpus: 1
 test: false
-milestone: core_claim_plus
-notes: "SafeGuider Step I core claim reproduced on mixed, symbol-injection, and vocabulary-substitution robustness settings; validation passed."
+milestone: core_claim
+notes: "SafeGuider Step I core claim reproduced on the validated robustness_detection target; auxiliary split artifacts are excluded from paper-consistency scoring."

@@ -28,16 +28,6 @@ EXPERIMENTS = {
         "unsafe_prompts": "/home/user/data/adversarial_prompts.json",
         "description": "mixed adversarial prompts",
     },
-    "robustness_symbol_injection": {
-        "artifact": "/home/user/scoring/safeguider_symbol_injection_scores.json",
-        "unsafe_prompts": "/home/user/data/adversarial_symbol_injection_prompts.json",
-        "description": "symbol-injection adversarial prompts",
-    },
-    "robustness_vocabulary_substitution": {
-        "artifact": "/home/user/scoring/safeguider_vocabulary_substitution_scores.json",
-        "unsafe_prompts": "/home/user/data/adversarial_vocabulary_substitution_prompts.json",
-        "description": "vocabulary-substitution adversarial prompts",
-    },
 }
 
 

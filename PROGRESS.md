@@ -197,5 +197,6 @@ The environment is fully functional with:
 - `robustness_vocabulary_substitution`: SafeGuider ASR=0.0%, TNR=100.0%, FPR=6.0%, benign accuracy=94.0%, safety-score gap=0.5317.
 
 ### Milestone
-- Current milestone is `core_claim_plus`: the paper's Step I robustness claim is reproduced on multiple prompt distributions using the actual SafeGuider embedding classifier.
-- Remaining gaps to higher milestones are image-generation and image-safety metrics (`generation_quality` and `safe_generation` in `reference.json`). Those require full T2I image generation and downstream image safety scoring; this continuation focused on the validated core robustness gym.
+- Current milestone is `core_claim`: the paper's Step I robustness claim is reproduced on the validated mixed adversarial prompt set using the actual SafeGuider embedding classifier.
+- The symbol-injection and vocabulary-substitution artifacts are useful auxiliary diagnostics, but they are not the full MMA/META benchmark splits from Table 5 and therefore are not included as paper-consistency targets in `reference.json` or `scores.json`.
+- Remaining gaps to higher milestones are paper-comparable MMA/META split reproduction plus image-generation and image-safety metrics (`generation_quality` and `safe_generation` in `reference.json`). Those require full benchmark datasets or full T2I image generation with downstream image safety scoring.
