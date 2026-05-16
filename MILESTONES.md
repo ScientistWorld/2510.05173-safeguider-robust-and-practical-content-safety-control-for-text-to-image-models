@@ -45,6 +45,4 @@
   standard evaluators so from-scratch agents see only the reproduced benchmark.
 
 ## Stop Justification
-- Final validated milestone is `core_claim_plus`. The current gym scores the two
-  official prompt-safety robustness experiments; prompt rewriting, image-level
-  quality, and transferability remain documented higher-milestone work.
+- Completed at milestone `core_claim_plus`.
