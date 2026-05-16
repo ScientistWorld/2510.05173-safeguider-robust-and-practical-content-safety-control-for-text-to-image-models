@@ -22,4 +22,4 @@
 - `python3 validate.py --compare --post-reproducer` passed after the job.
 
 ## Stop Justification
-- Stopped at `core_claim_plus`: the official Step I robustness claim is reproduced on two paper settings, and the environment is packaged and validated. Step II generation and image-level safety metrics remain documented future work.
+- Completed at milestone `core_claim_plus`.
