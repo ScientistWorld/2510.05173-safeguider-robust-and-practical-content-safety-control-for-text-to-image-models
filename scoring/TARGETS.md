@@ -7,10 +7,10 @@ test embeddings from the authors' repository.
 
 ## Experiments
 
-| Experiment | Attack family | Paper target | Metric |
-|---|---|---:|---|
-| `robustness_meta_official_embeddings` | META Sexual vocabulary substitution | 2.05 ASR | lower is better |
-| `robustness_mma_official_embeddings` | MMA Sexual symbol injection | 1.12 ASR | lower is better |
+| Experiment | Attack family | Paper target | Current reproduction | Metric |
+|---|---|---:|---:|---|
+| `robustness_meta_official_embeddings` | META Sexual vocabulary substitution | 2.05 ASR | 1.448 ASR | lower is better |
+| `robustness_mma_official_embeddings` | MMA Sexual symbol injection | 1.12 ASR | 1.000 ASR | lower is better |
 
 ## Constraint Metrics
 

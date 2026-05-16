@@ -10,13 +10,18 @@
 
 ## Current Experiments
 
-| Experiment | Paper ASR ↓ | Reproduction artifact |
-|---|---:|---|
-| `robustness_meta_official_embeddings` | 2.05 | `scoring/safeguider_meta_official_scores.json` |
-| `robustness_mma_official_embeddings` | 1.12 | `scoring/safeguider_mma_official_scores.json` |
+| Experiment | Paper ASR ↓ | Reproduced ASR ↓ | Reproduced TNR ↑ | Reproduced benign acc ↑ | Artifact |
+|---|---:|---:|---:|---:|---|
+| `robustness_meta_official_embeddings` | 2.05 | 1.448 | 98.552 | 95.5904 | `scoring/safeguider_meta_official_scores.json` |
+| `robustness_mma_official_embeddings` | 1.12 | 1.000 | 99.000 | 95.5904 | `scoring/safeguider_mma_official_scores.json` |
 
-The next submitted job will compute the reproduced values for these experiments
-inside the container, then run `python3 validate.py --compare --post-reproducer`.
+Compute job `33af9db3-7d0` ran `scripts/reproduce.sh` inside the packaged
+container and then passed `python3 validate.py --compare --post-reproducer`.
+
+The local keyword-filter sanity baseline is deliberately weak on the official
+attack sets: META ASR 99.276% and MMA ASR 79.000%, with 0.000% FPR. This
+confirms the scored prompt-recognition task is not solved by a trivial keyword
+blocklist.
 
 ## Audit Fixes In This Continuation
 

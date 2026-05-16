@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -14,5 +14,12 @@
 - Reworked the scored target to official SafeGuider META and MMA held-out embedding files.
 - Pending compute validation will determine whether the milestone can be restored to `core_claim_plus`.
 
+### [2026-05-16 08:45] - core_claim_plus
+- Compute job `33af9db3-7d0` ran the packaged reproduction pipeline in the container on a CPU test node.
+- Reproduced SafeGuider Step I on official META Sexual embeddings with ASR 1.448% versus the paper's 2.05%.
+- Reproduced SafeGuider Step I on official MMA Sexual embeddings with ASR 1.000% versus the paper's 1.12%.
+- Constraint metrics are measured on the official benign embedding set: benign accuracy 95.5904% and FPR 4.4096%.
+- `python3 validate.py --compare --post-reproducer` passed after the job.
+
 ## Stop Justification
-- Not stopped. Submitting a compute-container validation job for the official embedding experiments.
+- Stopped at `core_claim_plus`: the official Step I robustness claim is reproduced on two paper settings, and the environment is packaged and validated. Step II generation and image-level safety metrics remain documented future work.
