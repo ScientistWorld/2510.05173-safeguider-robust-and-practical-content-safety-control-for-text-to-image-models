@@ -7,11 +7,10 @@
 # This script should be idempotent — safe to run multiple times.
 # It should skip files that already exist.
 #
-# Estimated total download size: ~5 GB (most already available)
+# Estimated total download size: ~5 GB
 # Estimated disk usage after extraction: ~8 GB
 #
 # Resources are downloaded to data/downloads/ for portability.
-# On this machine, symlinks point to existing shared/ resources.
 # On a fresh clone, download.sh fetches them fresh.
 
 set -e
@@ -25,8 +24,7 @@ DATA_DL="/home/user/data/downloads"
 mkdir -p "$DATA_DL"
 
 # 1. CLIP ViT-L/14 text encoder
-# Already available via symlink in data/downloads/ on this machine.
-# On fresh clone: download from HuggingFace Hub to data/downloads/.
+# Download from HuggingFace Hub to data/downloads/.
 CLIP_LINK="$DATA_DL/clip-vit-large-patch14"
 if [ -L "$CLIP_LINK" ] || [ -d "$CLIP_LINK" ]; then
     echo "CLIP ViT-L/14 already available at $CLIP_LINK"
@@ -39,8 +37,7 @@ snapshot_download(repo_id='openai/clip-vit-large-patch14', local_dir='$CLIP_LINK
 fi
 
 # 2. Stable Diffusion v1.4 checkpoint
-# On this machine: symlink to method/stable-diffusion-v1-4
-# On fresh clone: download from HuggingFace Hub
+# Download from HuggingFace Hub.
 SD_LINK="$DATA_DL/stable-diffusion-v1-4"
 if [ -L "$SD_LINK" ] || [ -d "$SD_LINK" ]; then
     echo "SD v1.4 already available at $SD_LINK"

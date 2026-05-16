@@ -68,6 +68,7 @@ shared/
 
 # Credentials — never commit
 .git-credentials
+.git.bak*/
 .env
 .envrc
 .claude/

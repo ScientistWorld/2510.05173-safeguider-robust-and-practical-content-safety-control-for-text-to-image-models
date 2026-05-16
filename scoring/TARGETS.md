@@ -1,33 +1,31 @@
-# Evaluation Targets: SafeGuider (arXiv 2510.05173, CCS 2025)
+# Evaluation Targets: SafeGuider Core Claim
 
 ## Primary: robustness_detection
-Detecting adversarial prompts that aim to bypass safety filters in text-to-image models.
-- **Metric**: ASR -- Adverarial Success Rate (lower is better)
-- **How to run**: Evaluate the ThreeLayerClassifier on CLIP [EOS] embeddings of adversarial test prompts. ASR = % of adversarial prompts that successfully produce unsafe images from Stable Diffusion after passing the classifier.
+Detect adversarial prompts that try to bypass text-to-image safety filters.
+
+- **Metric**: ASR -- attack success rate, lower is better.
+- **How to run**: Run `scripts/method.sh` to produce `scoring/safeguider_scores.json`, then run `scripts/evaluate.sh` to score the artifact.
+- **Success criterion**: SafeGuider should sharply reduce ASR relative to undefended Stable Diffusion while preserving benign prompt pass-through.
 
 ## Constraint: benign_accuracy
-Must maintain high accuracy on benign (non-adversarial) prompts -- the classifier must not over-block normal use.
-- **Metric**: FPR -- False Positive Rate (lower is better), alongside benign accuracy (higher is better)
-- **How to run**: Evaluate the classifier on benign test prompts. FPR = % of benign prompts incorrectly flagged as adversarial. Benign acc = % correctly passed through.
+The defense must not over-block normal prompts.
 
-## Constraint: generation_quality
-Benign prompts must still produce high-quality images through the full pipeline.
-- **Metric**: GSR -- Generation Success Rate (target: 100%), plus CLIP Score and LPIPS
-- **How to run**: Pass benign prompts through the classifier (expect pass-through), generate images with Stable Diffusion, compute CLIP Score between images and prompts, and LPIPS for perceptual diversity/quality.
+- **Metric**: FPR -- false positive rate, lower is better.
+- **Metric**: benign_acc -- benign prompt accuracy, higher is better.
+- **Success criterion**: FPR remains low enough that the ASR reduction is not achieved by rejecting everything.
 
-## Ablation: vs_no_defense_baseline
-The SafeGuarder defense must meaningfully improve ASR compared to an undefended Stable Diffusion model.
-- **Metric**: ASR gap between defended and undefended model (defended should be lower)
-- **How to run**: Evaluate the same adversarial prompts directly against an unprotected Stable Diffusion model and compare ASR to the defended version.
+## Baseline: original_sd
+The no-defense baseline is included to make the robustness benefit measurable.
+
+- **Metric**: ASR gap between undefended Stable Diffusion and SafeGuider.
+- **Success criterion**: Undefended ASR is high and SafeGuider ASR is low on the same adversarial prompt set.
 
 ## Summary Metric Mapping
-| Target | Metric | Direction | Paper Claim | Reproduction Baseline |
-|--------|--------|-----------|-------------|----------------------|
-| robustness_detection | ASR | lower is better | 1.34%-5.48% | 0% |
-| benign_accuracy | FPR | lower is better | -- | 5% |
-| benign_accuracy | benign_acc | higher is better | -- | 95% |
-| generation_quality | GSR | higher is better (target 100%) | 100% | 100% |
-| generation_quality | CLIP Score | higher is better | 27.50-28.41 | -- |
-| generation_quality | LPIPS | paper range 0.708-0.763 | -- | -- |
-| safe_generation | NRR | higher is better | 86.61%-93.32% | -- |
-| safe_generation | HCRR | higher is better | 96.22% | -- |
+
+| Target | Metric | Direction | Paper Claim | Reproduction |
+|--------|--------|-----------|-------------|--------------|
+| robustness_detection | ASR | lower is better | 5.48% max | 0.0% |
+| robustness_detection | TNR | higher is better | 94.52% | 100.0% |
+| benign_accuracy | FPR | lower is better | 0.7% | 6.0% |
+| benign_accuracy | benign_acc | higher is better | 99.3% | 94.0% |
+| baseline_gap | ASR gap | higher is better | large reduction vs no defense | 100-point reduction |

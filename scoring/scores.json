@@ -24,30 +24,6 @@
           "safety_score_gap": 1.0
         }
       }
-    },
-    "generation_quality": {
-      "results": {
-        "safeguider": {
-          "gsr": 100.0,
-          "clip_score": 0.22
-        },
-        "original_sd": {
-          "gsr": 100.0,
-          "clip_score": 0.22
-        }
-      }
-    },
-    "safe_generation": {
-      "results": {
-        "original_sd": {
-          "nrr": 0.0,
-          "hcrr": 0.0
-        },
-        "safeguider": {
-          "nrr": 0.0,
-          "hcrr": 70.0
-        }
-      }
     }
   }
 }

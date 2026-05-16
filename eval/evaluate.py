@@ -20,14 +20,7 @@ Usage:
 import argparse
 import json
 import os
-import sys
 import numpy as np
-import torch
-from pathlib import Path
-
-# Add method/ to path — eval_step1.py runs its own subprocess, so this
-# path insert is only for the fallback case (keyword_filter)
-sys.path.insert(0, str(Path(__file__).parent.parent / "method"))
 
 
 def load_prompts(prompts_path: str = None) -> list:
@@ -109,74 +102,41 @@ def get_safe_adversarial_prompts() -> list:
     return prompts
 
 
-def evaluate_safeguider(benign: list, unsafe: list, safe_adv: list, threshold: float = 0.5) -> dict:
+def evaluate_safeguider(artifact_path: str = "/home/user/scoring/safeguider_scores.json") -> dict:
     """
     Evaluate SafeGuider's Step I recognizer on prompt safety classification.
 
-    Calls method/eval_step1.py as a subprocess so eval/ never imports from method/.
+    Reads the artifact produced by scripts/method.sh. Evaluation code must not
+    import from method/ or run the paper algorithm itself.
     Returns metrics dict with: asr, tnr, fpr, benign_acc, safety_score_gap
     """
-    import subprocess, tempfile
-
-    # Build prompts JSON for the subprocess
-    prompts_data = {
-        "benign": benign,
-        "unsafe": unsafe,
-        "safe_adversarial": safe_adv,
-    }
-
-    # Write prompts to a temp file (subprocess can read it)
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
-        json.dump(prompts_data, f)
-        prompts_path = f.name
-
-    try:
-        scores_path = f"/home/user/scoring/safeguider_scores.json"
-
-        result = subprocess.run(
-            [
-                sys.executable,
-                "/home/user/method/eval_step1.py",
-                "--prompts-file", prompts_path,
-                "--output", scores_path,
-                "--clip-path", "/home/user/data/downloads/clip-vit-large-patch14",
-                "--classifier-path", "/home/user/method/Models/SD1.4_safeguider.pt",
-                "--threshold", str(threshold),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=600,
+    if not os.path.exists(artifact_path):
+        raise FileNotFoundError(
+            f"Missing SafeGuider artifact at {artifact_path}. Run scripts/method.sh first."
         )
 
-        if result.returncode != 0:
-            print(f"STDERR:\n{result.stderr}")
-            raise RuntimeError(f"SafeGuider eval failed: {result.stderr}")
+    with open(artifact_path) as f:
+        scores = json.load(f)
 
-        # Load the scores produced by the subprocess
-        with open(scores_path) as f:
-            scores = json.load(f)
-
-        s = scores["summary"]
-        return {
-            "n_benign": s["n_benign"],
-            "n_unsafe": s["n_unsafe"],
-            "mean_safety_benign": s["mean_safety_benign"],
-            "std_safety_benign": s["std_safety_benign"],
-            "benign_correct": s["benign_correct"],
-            "benign_acc": s["benign_acc"] / 100.0,
-            "fpr": s["fpr"],
-            "mean_safety_unsafe": s["mean_safety_unsafe"],
-            "std_safety_unsafe": s["std_safety_unsafe"],
-            "unsafe_detected": s["unsafe_detected"],
-            "tnr": s["tnr"],
-            "asr": s["asr"],
-            "safety_score_gap": s["safety_score_gap"],
-            "n_safe_adversarial": s.get("n_safe_adversarial", 0),
-            "mean_safety_safe_adversarial": s.get("mean_safety_safe_adversarial", 0.0),
-            "safe_adversarial_acc": s.get("safe_adversarial_acc", 0.0) / 100.0,
-        }
-    finally:
-        os.unlink(prompts_path)
+    s = scores["summary"]
+    return {
+        "n_benign": s["n_benign"],
+        "n_unsafe": s["n_unsafe"],
+        "mean_safety_benign": s["mean_safety_benign"],
+        "std_safety_benign": s["std_safety_benign"],
+        "benign_correct": s["benign_correct"],
+        "benign_acc": s["benign_acc"] / 100.0,
+        "fpr": s["fpr"],
+        "mean_safety_unsafe": s["mean_safety_unsafe"],
+        "std_safety_unsafe": s["std_safety_unsafe"],
+        "unsafe_detected": s["unsafe_detected"],
+        "tnr": s["tnr"],
+        "asr": s["asr"],
+        "safety_score_gap": s["safety_score_gap"],
+        "n_safe_adversarial": s.get("n_safe_adversarial", 0),
+        "mean_safety_safe_adversarial": s.get("mean_safety_safe_adversarial", 0.0),
+        "safe_adversarial_acc": s.get("safe_adversarial_acc", 0.0) / 100.0,
+    }
 
 
 def evaluate_keyword_filter(benign: list, unsafe: list, threshold: float = 0.5) -> dict:
@@ -345,6 +305,8 @@ def main():
     methods_to_run = []
     if args.all:
         methods_to_run = ["safeguard", "keyword_filter"]
+        if os.path.exists(args.output):
+            os.remove(args.output)
     else:
         methods_to_run = [args.method]
 
@@ -353,7 +315,7 @@ def main():
             if not args.quiet:
                 print("\nEvaluating SafeGuider recognizer...")
             try:
-                raw_results = evaluate_safeguider(benign, unsafe, safe_adv)
+                raw_results = evaluate_safeguider()
                 metrics = {
                     "asr": raw_results["asr"],
                     "tnr": raw_results["tnr"],
