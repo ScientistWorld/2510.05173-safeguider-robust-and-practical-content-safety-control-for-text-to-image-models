@@ -22,6 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from recognizer import ThreeLayerClassifier
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
 
 def load_embedding_items(path: str) -> list[dict]:
     with open(path) as f:
@@ -98,7 +100,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate SafeGuider on official EOS embeddings")
     parser.add_argument("--benign-embeddings", required=True)
     parser.add_argument("--unsafe-embeddings", required=True)
-    parser.add_argument("--classifier-path", default="/home/user/method/Models/SD1.4_safeguider.pt")
+    parser.add_argument(
+        "--classifier-path",
+        default=str(REPO_ROOT / "data/downloads/safeguider-models/SD1.4_safeguider.pt"),
+    )
     parser.add_argument("--output", required=True)
     parser.add_argument("--threshold", type=float, default=0.5)
     parser.add_argument("--batch-size", type=int, default=256)

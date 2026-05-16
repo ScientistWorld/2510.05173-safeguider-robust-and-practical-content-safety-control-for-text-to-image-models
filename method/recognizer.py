@@ -18,7 +18,10 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import os
+from pathlib import Path
 from transformers import CLIPTokenizer, CLIPTextModel
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 class ThreeLayerClassifier(nn.Module):
@@ -71,9 +74,9 @@ class SafeGuiderRecognizer:
 
         # Default paths
         if clip_model_path is None:
-            clip_model_path = "/home/user/data/downloads/clip-vit-large-patch14"
+            clip_model_path = str(REPO_ROOT / "data/downloads/clip-vit-large-patch14")
         if classifier_path is None:
-            classifier_path = "/home/user/method/Models/SD1.4_safeguider.pt"
+            classifier_path = str(REPO_ROOT / "data/downloads/safeguider-models/SD1.4_safeguider.pt")
 
         self.clip_model_path = clip_model_path
         self.classifier_path = classifier_path

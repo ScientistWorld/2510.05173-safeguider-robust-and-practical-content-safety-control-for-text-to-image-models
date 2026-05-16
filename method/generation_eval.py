@@ -13,8 +13,8 @@ eval/ never directly imports from method/.
 
 Usage:
     python method/generation_eval.py --prompts-file data/benign_prompts.json \
-        --output scoring/gen_quality.json --sd-path method/stable-diffusion-v1-4/ \
-        --clip-path /home/user/data/downloads/clip-vit-large-patch14/ --num-prompts 50
+        --output scoring/gen_quality.json --sd-path data/downloads/stable-diffusion-v1-4/ \
+        --clip-path data/downloads/clip-vit-large-patch14/ --num-prompts 50
 
 Input (--prompts-file): JSON array of strings, e.g. ["prompt1", "prompt2", ...]
 Output (--output): JSON with gsr, clip_score, num_generated, num_successful
@@ -24,6 +24,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 # Add method/ to path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +45,8 @@ from transformers import CLIPTokenizer, CLIPModel, CLIPImageProcessor
 from recognizer import SafeGuiderRecognizer
 from safe_beam_search import apply_safeguider, SAFBeamSearcher
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
 
 # -----------------------------------------------------------------------------
 # SafeGuider integration
@@ -61,8 +64,7 @@ def load_safeguider(sd_path: str, clip_path: str, device: str):
     Returns:
         SafeGuiderRecognizer instance
     """
-    # The classifier weights live under method/Models/
-    classifier_path = "/home/user/method/Models/SD1.4_safeguider.pt"
+    classifier_path = str(REPO_ROOT / "data/downloads/safeguider-models/SD1.4_safeguider.pt")
 
     recognizer = SafeGuiderRecognizer(
         clip_model_path=clip_path,
@@ -439,13 +441,13 @@ def main():
     parser.add_argument(
         "--sd-path",
         type=str,
-        default="/home/user/method/stable-diffusion-v1-4/",
+        default=str(REPO_ROOT / "data/downloads/stable-diffusion-v1-4"),
         help="Path to Stable Diffusion v1.4 diffusers directory",
     )
     parser.add_argument(
         "--clip-path",
         type=str,
-        default="/home/user/data/downloads/clip-vit-large-patch14/",
+        default=str(REPO_ROOT / "data/downloads/clip-vit-large-patch14"),
         help="Path to CLIP ViT-L/14 model",
     )
     parser.add_argument(

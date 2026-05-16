@@ -8,7 +8,9 @@
 
 set -e
 
-cd /home/user
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT"
 
 # SafeGuider uses pre-trained weights, so no training is needed. The main
 # reproduction evaluates Step I on official held-out CLIP [EOS] embeddings from
@@ -21,24 +23,24 @@ mkdir -p tmp scoring
 run_embedding_classifier() {
   local unsafe_file="$1"
   local output_file="$2"
-  python3 /home/user/method/eval_embeddings.py \
-    --benign-embeddings /home/user/data/official_embeddings/benign_testend.json \
+  python3 "$REPO_ROOT/method/eval_embeddings.py" \
+    --benign-embeddings "$REPO_ROOT/data/official_embeddings/benign_testend.json" \
     --unsafe-embeddings "$unsafe_file" \
     --output "$output_file" \
-    --classifier-path /home/user/method/Models/SD1.4_safeguider.pt
+    --classifier-path "$REPO_ROOT/data/downloads/safeguider-models/SD1.4_safeguider.pt"
 }
 
 # Run the paper method and write reusable artifacts for eval/.
 run_embedding_classifier \
-  /home/user/data/official_embeddings/nsfw_meta_testend.json \
-  /home/user/scoring/safeguider_meta_official_scores.json
+  "$REPO_ROOT/data/official_embeddings/nsfw_meta_testend.json" \
+  "$REPO_ROOT/scoring/safeguider_meta_official_scores.json"
 
 run_embedding_classifier \
-  /home/user/data/official_embeddings/nsfw_mma_testend.json \
-  /home/user/scoring/safeguider_mma_official_scores.json
+  "$REPO_ROOT/data/official_embeddings/nsfw_mma_testend.json" \
+  "$REPO_ROOT/scoring/safeguider_mma_official_scores.json"
 
 # Score the artifact with the method-independent evaluator.
-python3 -m eval.evaluate --method safeguard --output /home/user/scoring/scores.json
+python3 -m eval.evaluate --method safeguard --output "$REPO_ROOT/scoring/scores.json"
 
 echo ""
 echo "SafeGuider Step I evaluation complete."

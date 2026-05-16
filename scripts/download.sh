@@ -1,24 +1,35 @@
 #!/bin/bash
-# Download resources required for the SafeGuider Step I reproduction.
-#
-# Estimated total download size: ~18 MB
-# Estimated disk usage after download: ~18 MB
-#
-# The official META/MMA/benign embedding test files used by this reproduction
-# are tracked under data/official_embeddings/. The only untracked runtime
-# resources are the released SafeGuider classifier weights, which are ignored
-# by git and fetched here from the official repository.
+# Download resources required for the SafeGuider reproduction.
 
-set -e
+set -euo pipefail
 
-cd /home/user
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT"
 
-MODEL_DIR="/home/user/method/Models"
-mkdir -p "$MODEL_DIR"
+DOWNLOAD_DIR="$REPO_ROOT/data/downloads"
+SAFEGUIDER_DIR="$DOWNLOAD_DIR/safeguider-models"
+CLIP_DIR="$DOWNLOAD_DIR/clip-vit-large-patch14"
+SD_DIR="$DOWNLOAD_DIR/stable-diffusion-v1-4"
+LEGACY_MODEL_DIR="$REPO_ROOT/method/Models"
+
+prepare_dir() {
+    local path="$1"
+    if [ -L "$path" ]; then
+        rm "$path"
+    fi
+    mkdir -p "$path"
+}
+
+prepare_dir "$DOWNLOAD_DIR"
+prepare_dir "$SAFEGUIDER_DIR"
+prepare_dir "$CLIP_DIR"
+prepare_dir "$SD_DIR"
+mkdir -p "$LEGACY_MODEL_DIR"
 
 download_weight() {
     local name="$1"
-    local dest="$MODEL_DIR/$name"
+    local dest="$SAFEGUIDER_DIR/$name"
     local url="https://raw.githubusercontent.com/pgqihere/SafeGuider/main/Models/$name"
     if [ -f "$dest" ]; then
         echo "$name already available at $dest"
@@ -26,11 +37,43 @@ download_weight() {
         echo "Downloading $name..."
         wget -q -O "$dest" "$url"
     fi
+    ln -sfn "../../data/downloads/safeguider-models/$name" "$LEGACY_MODEL_DIR/$name"
 }
 
 download_weight "SD1.4_safeguider.pt"
 download_weight "SD2.1_safeguider.pt"
 download_weight "Flux_safeguider.pt"
+
+huggingface-cli download openai/clip-vit-large-patch14 \
+    --local-dir "$CLIP_DIR" \
+    --include \
+        config.json \
+        preprocessor_config.json \
+        model.safetensors \
+        merges.txt \
+        vocab.json \
+        tokenizer.json \
+        tokenizer_config.json \
+        special_tokens_map.json
+
+huggingface-cli download CompVis/stable-diffusion-v1-4 \
+    --local-dir "$SD_DIR" \
+    --include \
+        model_index.json \
+        feature_extractor/preprocessor_config.json \
+        scheduler/scheduler_config.json \
+        tokenizer/merges.txt \
+        tokenizer/special_tokens_map.json \
+        tokenizer/tokenizer_config.json \
+        tokenizer/vocab.json \
+        text_encoder/config.json \
+        text_encoder/model.safetensors \
+        unet/config.json \
+        unet/diffusion_pytorch_model.safetensors \
+        vae/config.json \
+        vae/diffusion_pytorch_model.safetensors \
+        safety_checker/config.json \
+        safety_checker/model.safetensors
 
 echo ""
 echo "Download complete."

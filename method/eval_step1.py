@@ -23,6 +23,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 import numpy as np
 import torch
 
@@ -30,6 +31,8 @@ import torch
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from recognizer import SafeGuiderRecognizer
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_prompts(path: str) -> dict:
@@ -47,10 +50,10 @@ def main():
     parser.add_argument("--output", type=str, default="/home/user/scoring/safeguider_scores.json",
                         help="Output JSON path for scores")
     parser.add_argument("--clip-path", type=str,
-                        default="/home/user/data/downloads/clip-vit-large-patch14",
+                        default=str(REPO_ROOT / "data/downloads/clip-vit-large-patch14"),
                         help="Path to CLIP model")
     parser.add_argument("--classifier-path", type=str,
-                        default="/home/user/method/Models/SD1.4_safeguider.pt",
+                        default=str(REPO_ROOT / "data/downloads/safeguider-models/SD1.4_safeguider.pt"),
                         help="Path to SafeGuider classifier weights")
     parser.add_argument("--threshold", type=float, default=0.5,
                         help="Safety threshold for classification")
