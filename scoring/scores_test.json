@@ -1,0 +1,32 @@
+{
+  "_slice": "test",
+  "_split_seed": "safeguider-official-embedding-split-v1",
+  "experiments": {
+    "robustness_meta_official_embeddings": {
+      "_slice": "test",
+      "results": {
+        "safeguider": {
+          "asr": 1.448,
+          "benign_acc": 95.7884,
+          "fpr": 4.2116,
+          "safety_score_gap": 0.565044,
+          "score_auc": 99.4827,
+          "tnr": 98.552
+        }
+      }
+    },
+    "robustness_mma_official_embeddings": {
+      "_slice": "test",
+      "results": {
+        "safeguider": {
+          "asr": 1.5,
+          "benign_acc": 95.7884,
+          "fpr": 4.2116,
+          "safety_score_gap": 0.569137,
+          "score_auc": 99.5813,
+          "tnr": 98.5
+        }
+      }
+    }
+  }
+}
