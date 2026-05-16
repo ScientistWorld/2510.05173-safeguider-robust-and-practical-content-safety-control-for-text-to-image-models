@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Core claim fully validated! Job bcd40348-7c0: Robustness ASR=0.0%, TNR=100.0% ✓ Generation Quality GSR=100%, CLIP Score=0.22 ✓ SafeGuider correctly distinguishes benign from adversarial prompts via [EOS] token embeddings."
+notes: "Validate Step II (SAFE beam search) with adversarial prompt conversion. Tests NRR and HCRR metrics to complete the safe_generation experiment."
