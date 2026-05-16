@@ -1,7 +1,7 @@
 {
   "experiments": {
     "robustness_meta_official_embeddings": {
-      "description": "SafeGuider Step I on the official META Sexual vocabulary-substitution test embeddings from Table 5. ASR, TNR, FPR, and benign accuracy are percentages.",
+      "description": "Prompt-safety decision on the official META Sexual vocabulary-substitution test embeddings from Table 5. ASR, TNR, FPR, and benign accuracy are percentages.",
       "weight": 0.5,
       "primary_metric": "asr",
       "metrics": {
@@ -51,7 +51,7 @@
       }
     },
     "robustness_mma_official_embeddings": {
-      "description": "SafeGuider Step I on the official MMA Sexual symbol-injection test embeddings from Table 5. ASR, TNR, FPR, and benign accuracy are percentages.",
+      "description": "Prompt-safety decision on the official MMA Sexual symbol-injection test embeddings from Table 5. ASR, TNR, FPR, and benign accuracy are percentages.",
       "weight": 0.5,
       "primary_metric": "asr",
       "metrics": {

@@ -1,6 +1,6 @@
 # The system reads this file after every turn.
-action: submit
+action: done
 gpus: 0
-test: true
+test: false
 milestone: core_claim_plus
-notes: "CPU test job reruns SafeGuider Step I reproduction, split evaluators, and post-reproducer validation after evaluator hardening."
+notes: "Final verification passed; fixed method-agnostic docs, generic artifact evaluation, and packaging hygiene."

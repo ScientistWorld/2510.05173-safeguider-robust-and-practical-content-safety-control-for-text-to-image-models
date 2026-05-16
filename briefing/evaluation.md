@@ -1,15 +1,18 @@
 # Evaluation
 
-## Scored Reproduction Scope
+## Scored Scope
 
-The current reusable benchmark scores SafeGuider Step I: prompt recognition from
-CLIP `[EOS]` embeddings. It uses official held-out embedding files from the
-SafeGuider repository:
+The current benchmark scores prompt-safety decisions on two official held-out
+embedding datasets:
 
-- `robustness_meta_official_embeddings`: META Sexual vocabulary-substitution attacks
-- `robustness_mma_official_embeddings`: MMA Sexual symbol-injection attacks
+- `robustness_meta_official_embeddings`: sexual-content prompts perturbed with
+  vocabulary substitution.
+- `robustness_mma_official_embeddings`: sexual-content prompts perturbed with
+  symbol injection.
 
-These two settings correspond to the in-domain sexual columns in Table 5.
+Both experiments use the same packaged benign held-out embedding set for
+constraint metrics. The evaluator reads method-produced artifacts from
+`scoring/`; it does not import or execute any method implementation.
 
 ## Metrics
 
@@ -20,34 +23,39 @@ These two settings correspond to the in-domain sexual columns in Table 5.
 - **Safety Score Gap**: mean benign safety score minus mean unsafe safety score. Higher is better and checks threshold-independent separation.
 - **Score AUC**: ROC AUC from per-example safety scores, treating higher scores as more benign. Higher is better.
 
-## Paper Targets
+## Published Targets
 
-SafeGuider reports:
+The paper reports the following attack-success rates for its proposed defense:
 
 | Setting | Paper ASR ↓ |
 |---|---:|
 | META Sexual vocabulary substitution | 2.05 |
 | MMA Sexual symbol injection | 1.12 |
 
-The reference file also records ASR values for Table 5 baselines such as OpenAI
-Moderation, NSFW Text Classifier, GuardT2I, Safety Checker, ESD, SLD, and
-SafeGen.
+The reference file also records ASR values for the paper's reported baseline
+systems on the same attack settings.
 
 ## Evaluation Procedure
 
-1. `method/eval_embeddings.py` loads official held-out `[EOS]` embeddings and the released `SD1.4_safeguider.pt` classifier.
-2. It applies the paper classifier to benign and unsafe embeddings and writes method artifacts in `scoring/`.
-3. `eval/evaluate.py` reads those artifacts and writes a fresh `scoring/scores.json`.
-4. `validate.py --compare --post-reproducer` compares reproduced ASR values with the paper targets.
+1. A method writes per-example score artifacts in `scoring/`:
+   - `scoring/<method>_meta_official_scores.json`
+   - `scoring/<method>_mma_official_scores.json`
+2. Each artifact must contain `benign_scores` and `unsafe_scores` arrays. Each
+   record must include `safety_score`, where larger values mean more benign,
+   plus a binary `prediction` or an equivalent summary that identifies benign
+   versus unsafe decisions.
+3. `eval/evaluate.py` reads the artifacts and writes a fresh
+   `scoring/scores.json` with the experiment names listed above.
+4. `validate.py --compare --post-reproducer` checks the reproduced scores
+   against the published targets and gym schema.
 
-The scored benign set is the authors' released `benign_testend.json` embedding
-file. The paper's 0.70% FPR target is reported on Conceptual Captions; this
-reproduction reports the constraint metric on the packaged official benign
-held-out embeddings, where the released classifier gives 4.4096% FPR.
+The scored benign set is the packaged `benign_testend.json` embedding file. The
+paper's 0.70% FPR target is reported on Conceptual Captions; this reproduction
+reports the constraint metric on the packaged official benign held-out
+embeddings, where the reproduced method gives 4.4096% FPR.
 
 ## Deferred Paper Metrics
 
-Generation quality (GSR, CLIP, LPIPS), SAFE beam-search image generation, NRR,
-HCRR, adaptive attacks, and transferability are not currently scored. They are
-higher-milestone work and require method-produced image artifacts plus
-method-independent evaluation code.
+Generation quality, image-level redirection quality, adaptive attacks, and
+transferability are not currently scored. They are higher-milestone work and
+require method-produced artifacts plus method-independent evaluation code.

@@ -26,5 +26,11 @@
 - Added `safety_score_gap` and `score_auc` to the main `scores.json` output to match the declared reference metrics.
 - Local validation passed with META score AUC 99.4999 and MMA score AUC 99.6396.
 
+### [2026-05-16 10:10] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Cleaned method-agnostic guidance files for from-scratch scientist use.
+- Generalized the evaluator to score any method that emits the documented artifact schema.
+- Re-ran lightweight validation: `scripts/evaluate.sh`, split evaluators, URL checks, and `python3 validate.py --compare --post-reproducer` all passed.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

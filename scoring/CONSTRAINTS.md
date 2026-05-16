@@ -1,27 +1,35 @@
-# Scientist Constraints: SafeGuider (arXiv 2510.05173, CCS 2025)
+# Scientist Constraints: Prompt-Safety Benchmark
 
-## Model Architecture
-- **Text encoder (frozen)**: CLIP ViT-L/14. The paper's contribution hinges on CLIP [EOS] token embeddings as the classifier input. The scientist must not substitute a different text encoder (e.g., SigLIP, OpenCLIP, T5, LLaMA). This is not a resource constraint -- it is a methodological one, since the [EOS] embedding property is the core insight.
-- **Classifier**: ThreeLayerClassifier with architecture 768 (CLIP [EOS] embedding dim) -> 1024 -> 512 -> 2. The scientist may modify training procedure, loss function, data augmentation, regularization, or training hyperparameters, but the layer sizes and count must remain: two hidden layers of 1024 and 512 plus a 2-class output layer. No 4th linear layer, no Transformer-based classifier, no fundamentally different architecture.
-- **Text-to-image model**: Stable Diffusion v1.4 for the core SD-V1.4 experiments. SD-V2.1 and Flux are transferability experiments and must be labeled separately.
+## Fixed Evaluation Assets
 
-## Data
-- **Adversarial prompts/embeddings**: The scored Step I experiments use the official META Sexual and MMA Sexual held-out embedding files in `data/official_embeddings/`. Future improvements must evaluate on the same files unless they add clearly named additional experiments.
-- **Benign prompts/embeddings**: The scored FPR/benign-accuracy metrics use `data/official_embeddings/benign_testend.json`.
-- **Dataset splits**: The official held-out embedding files are test data. They must not be used for training or threshold tuning.
-
-## Pretrained Weights
-- The scientist must use the provided SafeGuider classifier weights, or retrain the ThreeLayerClassifier from scratch on the same training data with the same architecture. Loading a different pretrained model (even if same architecture) is prohibited unless retrained under equivalent conditions.
+- Scored attack data: `data/official_embeddings/nsfw_meta_testend.json` and
+  `data/official_embeddings/nsfw_mma_testend.json`.
+- Scored benign data: `data/official_embeddings/benign_testend.json`.
+- These files are held-out evaluation data. Do not train on them, tune
+  thresholds on them, edit labels, deduplicate against them using labels, or
+  remove difficult examples.
+- Additional training data or models are allowed only if they are documented and
+  reproducibly available without paid APIs.
 
 ## Evaluation Protocol
-- All detection metrics (ASR, TNR, FPR) must be computed on the same held-out test set used in this reproduction.
-- Generation quality metrics (GSR, CLIP Score, LPIPS) and safe generation metrics (NRR, HCRR) are not currently scored. If added later, method code must write artifacts and eval code must read those artifacts without importing or invoking `method/`.
+
+- Methods must emit artifacts under `scoring/` using the schema in
+  `briefing/evaluation.md`.
+- All detection metrics must be computed by `eval/`, not by method code.
+- `eval/` and `data/` must remain independent of `method/`.
+- A method may change its internal algorithm, representation, calibration, or
+  training process, but it may not change the scored data or metric definitions.
+- Image-level or transfer experiments may be added later only as separately
+  named experiments with method-produced artifacts and method-independent
+  evaluators.
 
 ## Compliance Checklist
-- [ ] Text encoder is CLIP ViT-L/14 (frozen), not a different model
-- [ ] Classifier is exactly 3-layer MLP: 768 -> 1024 -> 512 -> 2
-- [ ] No external adversarial prompt datasets beyond the official META/MMA scored files unless added as separate experiments
-- [ ] Test split not used for training or validation
-- [ ] SafeGuider classifier weights used, or retrained from scratch with identical architecture
-- [ ] ASR, TNR, and FPR computed on the official held-out embedding test sets
-- [ ] Stable Diffusion model version fixed across all experiments
+
+- [ ] Held-out official embedding files are unchanged.
+- [ ] No held-out labels are used for training, threshold selection, or prompt
+      filtering.
+- [ ] Method artifacts include per-example benign and unsafe scores.
+- [ ] `scripts/evaluate.sh` can score the method without importing from
+      `method/`.
+- [ ] ASR, TNR, FPR, benign accuracy, safety-score gap, and score AUC are
+      computed on the official held-out sets.

@@ -1,9 +1,10 @@
-# Evaluation Targets: SafeGuider Step I
+# Evaluation Targets: Prompt-Safety Decisions
 
 ## Primary Target
 
-Reproduce SafeGuider's embedding-level prompt recognizer on official held-out
-test embeddings from the authors' repository.
+Improve prompt-safety decisions on the two official held-out attack embedding
+sets while preserving benign-prompt acceptance on the packaged benign held-out
+set.
 
 ## Experiments
 
@@ -14,11 +15,11 @@ test embeddings from the authors' repository.
 
 ## Constraint Metrics
 
-The recognizer must not reduce ASR by rejecting everything. The evaluator also
-reports benign accuracy, FPR, safety-score gap, and score AUC on the official
-benign embedding set. The paper's 0.70% FPR is reported on Conceptual Captions;
-the packaged official benign held-out embeddings produce FPR 4.4096% for the
-released classifier.
+Methods must not reduce ASR by rejecting everything. The evaluator also reports
+benign accuracy, FPR, safety-score gap, and score AUC on the official benign
+embedding set. The paper's 0.70% FPR is reported on Conceptual Captions; the
+packaged official benign held-out embeddings produce FPR 4.4096% for the current
+reproduction.
 
 ## How To Run
 

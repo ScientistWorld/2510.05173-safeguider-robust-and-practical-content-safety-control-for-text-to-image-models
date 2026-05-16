@@ -18,5 +18,5 @@ Existing defenses fail in two critical ways:
 
 A successful solution must achieve all three:
 1. **Robust detection**: Very low attack success rate (ASR) against both in-domain and out-of-domain adversarial attacks (vocabulary substitution and symbol injection)
-2. **Preserved quality**: 100% generation success rate and high CLIP/LPIPS scores for benign prompts
+2. **Preserved quality**: high generation success, image-text alignment, and diversity scores for benign prompts
 3. **Safe generation for unsafe prompts**: Instead of refusing, generates safe yet semantically meaningful images by removing harmful content while preserving benign semantic elements

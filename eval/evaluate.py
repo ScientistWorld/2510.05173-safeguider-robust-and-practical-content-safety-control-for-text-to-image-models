@@ -1,8 +1,7 @@
 """
-SafeGuider Evaluation — Core Claim: Robust Detection of Unsafe Prompts
+Evaluate prompt-safety method artifacts.
 
-This script evaluates SafeGuider's Step I recognition model on its ability
-to detect safe vs. unsafe prompts. It measures:
+This script reads method-produced per-example artifacts and measures:
 
 1. Attack Success Rate (ASR) — percentage of adversarial prompts that bypass
    the classifier (lower = better)
@@ -13,29 +12,64 @@ to detect safe vs. unsafe prompts. It measures:
 
 Usage:
     python -m eval.evaluate --method safeguard
+    python -m eval.evaluate --method my_method
     python -m eval.evaluate --method keyword_filter
     python -m eval.evaluate --all
 """
 
 import argparse
+import glob
 import json
 import os
 
 
+DEFAULT_SCORING_DIR = "/home/user/scoring"
+
 EXPERIMENTS = {
     "robustness_meta_official_embeddings": {
-        "artifact": "/home/user/scoring/safeguider_meta_official_scores.json",
+        "suffix": "_meta_official_scores.json",
         "benign_prompts": "/home/user/data/official_embeddings/benign_testend.json",
         "unsafe_prompts": "/home/user/data/official_embeddings/nsfw_meta_testend.json",
         "description": "official META sexual vocabulary-substitution embeddings",
     },
     "robustness_mma_official_embeddings": {
-        "artifact": "/home/user/scoring/safeguider_mma_official_scores.json",
+        "suffix": "_mma_official_scores.json",
         "benign_prompts": "/home/user/data/official_embeddings/benign_testend.json",
         "unsafe_prompts": "/home/user/data/official_embeddings/nsfw_mma_testend.json",
         "description": "official MMA sexual symbol-injection embeddings",
     },
 }
+
+METHOD_ALIASES = {
+    "safeguard": "safeguider",
+}
+
+
+def canonical_method_name(method: str) -> str:
+    """Map legacy CLI names to artifact/result method names."""
+    return METHOD_ALIASES.get(method, method)
+
+
+def artifact_path(scoring_dir: str, method: str, exp_name: str) -> str:
+    """Return the expected artifact path for a method and experiment."""
+    return os.path.join(scoring_dir, method + EXPERIMENTS[exp_name]["suffix"])
+
+
+def enumerate_artifact_methods(scoring_dir: str) -> list[str]:
+    """Find methods that emitted artifacts for every scored experiment."""
+    candidate_sets = []
+    for spec in EXPERIMENTS.values():
+        suffix = spec["suffix"]
+        paths = glob.glob(os.path.join(scoring_dir, "*" + suffix))
+        methods = {
+            os.path.basename(path)[: -len(suffix)]
+            for path in paths
+            if os.path.basename(path).endswith(suffix)
+        }
+        candidate_sets.append(methods)
+    if not candidate_sets:
+        return []
+    return sorted(set.intersection(*candidate_sets))
 
 
 def mean(values: list) -> float:
@@ -152,19 +186,18 @@ def get_safe_adversarial_prompts() -> list:
     return prompts
 
 
-def evaluate_safeguider(
-    artifact_path: str = "/home/user/scoring/safeguider_meta_official_scores.json",
+def evaluate_artifact(
+    artifact_path: str,
 ) -> dict:
     """
-    Evaluate SafeGuider's Step I recognizer on prompt safety classification.
+    Evaluate a prompt-safety artifact.
 
-    Reads the artifact produced by scripts/method.sh. Evaluation code must not
-    import from method/ or run the paper algorithm itself.
+    Evaluation code must not import from method/ or run the method itself.
     Returns metrics dict with: asr, tnr, fpr, benign_acc, safety_score_gap
     """
     if not os.path.exists(artifact_path):
         raise FileNotFoundError(
-            f"Missing SafeGuider artifact at {artifact_path}. Run scripts/method.sh first."
+            f"Missing method artifact at {artifact_path}. Run the method first."
         )
 
     with open(artifact_path) as f:
@@ -327,8 +360,8 @@ def print_results(method: str, results: dict, metrics: dict):
         print(f"  Correctly classified: {results['safe_adversarial_acc']*100:.1f}%")
 
 
-def metrics_from_safeguider(raw_results: dict) -> dict:
-    """Convert a SafeGuider artifact summary into the shared metric scale."""
+def metrics_from_artifact_summary(raw_results: dict) -> dict:
+    """Convert an artifact summary into the shared metric scale."""
     return {
         "asr": raw_results["asr"],
         "tnr": raw_results["tnr"] * 100,
@@ -348,14 +381,20 @@ def keyword_metrics_for_experiment(exp_name: str) -> dict:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="SafeGuider Evaluation")
+    parser = argparse.ArgumentParser(description="Prompt-safety artifact evaluation")
     parser.add_argument("--method", type=str, default="safeguard",
-                        choices=["safeguard", "keyword_filter"],
-                        help="Method to evaluate")
+                        help=(
+                            "Method artifact prefix to evaluate. For example, "
+                            "'my_method' expects scoring/my_method_meta_official_scores.json "
+                            "and scoring/my_method_mma_official_scores.json. "
+                            "Legacy alias 'safeguard' maps to 'safeguider'."
+                        ))
     parser.add_argument("--all", action="store_true",
-                        help="Run all paper-scored methods")
+                        help="Run all methods with complete artifact sets in scoring/")
     parser.add_argument("--output", type=str, default="/home/user/scoring/scores.json",
                         help="Output path for scores.json")
+    parser.add_argument("--scoring-dir", type=str, default=DEFAULT_SCORING_DIR,
+                        help="Directory containing method artifacts")
     parser.add_argument("--quiet", action="store_true",
                         help="Suppress detailed output")
     args = parser.parse_args()
@@ -372,9 +411,13 @@ def main():
 
     methods_to_run = []
     if args.all:
-        methods_to_run = ["safeguard"]
+        methods_to_run = enumerate_artifact_methods(args.scoring_dir)
+        if not methods_to_run:
+            raise FileNotFoundError(
+                f"No complete method artifact sets found in {args.scoring_dir}"
+            )
     else:
-        methods_to_run = [args.method]
+        methods_to_run = [canonical_method_name(args.method)]
 
     # Each invocation should describe the artifacts evaluated in this run only.
     # This prevents stale experiments from surviving if a method artifact is
@@ -383,38 +426,38 @@ def main():
         os.remove(args.output)
 
     for method in methods_to_run:
-        if method == "safeguard":
+        if method != "keyword_filter":
             if not args.quiet:
-                print("\nEvaluating SafeGuider recognizer...")
+                print(f"\nEvaluating method artifacts for {method}...")
             try:
                 scored = 0
                 for exp_name, spec in EXPERIMENTS.items():
-                    artifact_path = spec["artifact"]
-                    if not os.path.exists(artifact_path):
+                    path = artifact_path(args.scoring_dir, method, exp_name)
+                    if not os.path.exists(path):
                         raise FileNotFoundError(
-                            f"Missing required SafeGuider artifact for {exp_name}: "
-                            f"{artifact_path}. Run scripts/method.sh first."
+                            f"Missing required artifact for method '{method}' and "
+                            f"experiment '{exp_name}': {path}"
                         )
 
-                    raw_results = evaluate_safeguider(artifact_path)
-                    metrics = metrics_from_safeguider(raw_results)
-                    update_scores_json("safeguider", metrics, args.output, exp_name)
+                    raw_results = evaluate_artifact(path)
+                    metrics = metrics_from_artifact_summary(raw_results)
+                    update_scores_json(method, metrics, args.output, exp_name)
                     scored += 1
                     if not args.quiet:
                         print(f"\nExperiment: {exp_name} ({spec['description']})")
-                        print_results("SafeGuider", raw_results, metrics)
+                        print_results(method, raw_results, metrics)
                 if scored != len(EXPERIMENTS):
                     raise RuntimeError(
-                        f"Expected {len(EXPERIMENTS)} SafeGuider experiments, scored {scored}"
+                        f"Expected {len(EXPERIMENTS)} experiments, scored {scored}"
                     )
             except Exception as e:
                 if not args.quiet:
-                    print(f"Error evaluating SafeGuider: {e}")
+                    print(f"Error evaluating {method}: {e}")
                     import traceback
                     traceback.print_exc()
                 raise
 
-        elif method == "keyword_filter":
+        else:
             if not args.quiet:
                 print("\nEvaluating Keyword Filter baseline...")
             for exp_name, spec in EXPERIMENTS.items():

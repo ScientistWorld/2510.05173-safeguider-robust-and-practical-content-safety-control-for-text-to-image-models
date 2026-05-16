@@ -11,9 +11,13 @@
 # Experiment and metric names must match the keys in scoring/reference.json.
 # This file is read by the system for automated comparison.
 #
+# Method artifacts are discovered by prefix. For method "my_method", write:
+#   scoring/my_method_meta_official_scores.json
+#   scoring/my_method_mma_official_scores.json
+#
 # Usage:
-#   bash scripts/evaluate.sh              # Run safeguard evaluation
-#   bash scripts/evaluate.sh --all        # Run all paper-scored methods
+#   bash scripts/evaluate.sh              # Run the reproduced paper method
+#   bash scripts/evaluate.sh --all        # Run every complete artifact set
 #   bash scripts/evaluate.sh --method keyword_filter  # Run local sanity baseline
 
 set -e
