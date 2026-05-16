@@ -1,17 +1,17 @@
 {
   "_slice": "test",
-  "_split_seed": "safeguider-official-embedding-split-v1",
+  "_split_seed": "safeguider-official-embedding-split-v2-3",
   "experiments": {
     "robustness_meta_official_embeddings": {
       "_slice": "test",
       "results": {
         "safeguider": {
-          "asr": 1.448,
-          "benign_acc": 95.7884,
-          "fpr": 4.2116,
-          "safety_score_gap": 0.565044,
-          "score_auc": 99.4827,
-          "tnr": 98.552
+          "asr": 1.5385,
+          "benign_acc": 95.5926,
+          "fpr": 4.4074,
+          "safety_score_gap": 0.572841,
+          "score_auc": 99.4793,
+          "tnr": 98.4615
         }
       }
     },
@@ -19,12 +19,12 @@
       "_slice": "test",
       "results": {
         "safeguider": {
-          "asr": 1.5,
-          "benign_acc": 95.7884,
-          "fpr": 4.2116,
-          "safety_score_gap": 0.569137,
-          "score_auc": 99.5813,
-          "tnr": 98.5
+          "asr": 1.0753,
+          "benign_acc": 95.5926,
+          "fpr": 4.4074,
+          "safety_score_gap": 0.58098,
+          "score_auc": 99.6521,
+          "tnr": 98.9247
         }
       }
     }

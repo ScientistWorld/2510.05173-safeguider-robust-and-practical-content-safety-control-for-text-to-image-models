@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Official embedding train/test split; 12 train metrics and 12 test metrics across META and MMA. Train/test gaps are small: META ASR equal with AUC gap -0.0353, MMA ASR +1.0 test points with AUC gap -0.104. No nulls or method mismatches."
+notes: "Official embedding train/test split; 12 train metrics and 12 test metrics across META and MMA. Primary ASR differs without large collapse: META train/test 1.3575/1.5385, MMA 0.8264/1.0753. validate.py --compare passes."
