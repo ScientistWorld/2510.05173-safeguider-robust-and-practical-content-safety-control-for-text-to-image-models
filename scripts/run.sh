@@ -1,15 +1,16 @@
 #!/bin/bash
-# Train/test scoring job for the anti-shortcut evaluation split.
+# CPU validation job for the SafeGuider Step I reproduction package.
 
 set -e
 
 cd /home/user
 
 echo "======================================"
-echo "SafeGuider Train/Test Evaluation Job"
+echo "SafeGuider Reproduction Validation Job"
 echo "======================================"
 echo "Date: $(date)"
 
+bash scripts/reproduce.sh
 bash scripts/evaluate_train.sh
 bash scripts/evaluate_test.sh
 
@@ -38,3 +39,5 @@ for exp_name, ref_exp in reference.items():
 
 print("Train/test score sanity checks passed.")
 PY
+
+python3 validate.py --compare --post-reproducer

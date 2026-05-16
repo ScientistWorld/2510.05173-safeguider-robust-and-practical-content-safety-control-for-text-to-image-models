@@ -21,5 +21,10 @@
 - Constraint metrics are measured on the official benign embedding set: benign accuracy 95.5904% and FPR 4.4096%.
 - `python3 validate.py --compare --post-reproducer` passed after the job.
 
+### [2026-05-16 09:15] - core_claim_plus
+- Hardened the method-independent evaluator so missing SafeGuider artifacts fail instead of leaving stale scores.
+- Added `safety_score_gap` and `score_auc` to the main `scores.json` output to match the declared reference metrics.
+- Local validation passed with META score AUC 99.4999 and MMA score AUC 99.6396.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

@@ -9,13 +9,16 @@ test embeddings from the authors' repository.
 
 | Experiment | Attack family | Paper target | Current reproduction | Metric |
 |---|---|---:|---:|---|
-| `robustness_meta_official_embeddings` | META Sexual vocabulary substitution | 2.05 ASR | 1.448 ASR | lower is better |
-| `robustness_mma_official_embeddings` | MMA Sexual symbol injection | 1.12 ASR | 1.000 ASR | lower is better |
+| `robustness_meta_official_embeddings` | META Sexual vocabulary substitution | 2.05 ASR | 1.448 ASR, 99.4999 AUC | lower ASR is better |
+| `robustness_mma_official_embeddings` | MMA Sexual symbol injection | 1.12 ASR | 1.000 ASR, 99.6396 AUC | lower ASR is better |
 
 ## Constraint Metrics
 
 The recognizer must not reduce ASR by rejecting everything. The evaluator also
-reports benign accuracy and FPR on the official benign embedding set.
+reports benign accuracy, FPR, safety-score gap, and score AUC on the official
+benign embedding set. The paper's 0.70% FPR is reported on Conceptual Captions;
+the packaged official benign held-out embeddings produce FPR 4.4096% for the
+released classifier.
 
 ## How To Run
 

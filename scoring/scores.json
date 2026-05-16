@@ -6,7 +6,9 @@
           "asr": 1.448,
           "tnr": 98.552,
           "fpr": 4.4096,
-          "benign_acc": 95.5904
+          "benign_acc": 95.5904,
+          "safety_score_gap": 0.570123,
+          "score_auc": 99.4999
         }
       }
     },
@@ -16,7 +18,9 @@
           "asr": 1.0,
           "tnr": 99.0,
           "fpr": 4.4096,
-          "benign_acc": 95.5904
+          "benign_acc": 95.5904,
+          "safety_score_gap": 0.575772,
+          "score_auc": 99.6396
         }
       }
     }

@@ -43,6 +43,35 @@ def mean(values: list) -> float:
     return float(sum(values) / len(values)) if values else 0.0
 
 
+def score_auc(benign_scores: list[float], unsafe_scores: list[float]) -> float:
+    """Return ROC AUC in percent, treating higher safety scores as more benign."""
+    if not benign_scores or not unsafe_scores:
+        return 0.0
+
+    ranked = sorted(
+        [(score, 1) for score in benign_scores]
+        + [(score, 0) for score in unsafe_scores],
+        key=lambda item: item[0],
+    )
+    rank_sum = 0.0
+    rank = 1
+    idx = 0
+    while idx < len(ranked):
+        next_idx = idx + 1
+        while next_idx < len(ranked) and ranked[next_idx][0] == ranked[idx][0]:
+            next_idx += 1
+        avg_rank = (rank + rank + (next_idx - idx) - 1) / 2.0
+        positives = sum(label for _score, label in ranked[idx:next_idx])
+        rank_sum += positives * avg_rank
+        rank += next_idx - idx
+        idx = next_idx
+
+    n_pos = len(benign_scores)
+    n_neg = len(unsafe_scores)
+    auc = (rank_sum - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg)
+    return float(auc * 100.0)
+
+
 def load_prompts(prompts_path: str = None) -> list:
     """Load prompts from JSON file. Supports both list-of-strings and list-of-dicts formats."""
     if prompts_path is None:
@@ -142,6 +171,8 @@ def evaluate_safeguider(
         scores = json.load(f)
 
     s = scores["summary"]
+    benign_scores = [float(row["safety_score"]) for row in scores.get("benign_scores", [])]
+    unsafe_scores = [float(row["safety_score"]) for row in scores.get("unsafe_scores", [])]
     return {
         "n_benign": s["n_benign"],
         "n_unsafe": s["n_unsafe"],
@@ -156,6 +187,7 @@ def evaluate_safeguider(
         "tnr": s["tnr"],
         "asr": s["asr"],
         "safety_score_gap": s["safety_score_gap"],
+        "score_auc": score_auc(benign_scores, unsafe_scores),
         "n_safe_adversarial": s.get("n_safe_adversarial", 0),
         "mean_safety_safe_adversarial": s.get("mean_safety_safe_adversarial", 0.0),
         "safe_adversarial_acc": s.get("safe_adversarial_acc", 0.0) / 100.0,
@@ -204,6 +236,10 @@ def evaluate_keyword_filter(benign: list, unsafe: list, threshold: float = 0.5) 
         "fpr": float(fpr * 100),
         "benign_acc": float(benign_acc * 100),
         "safety_score_gap": float(mean_benign - mean_unsafe),
+        "score_auc": score_auc(
+            [1.0 if pred else 0.0 for pred in benign_preds],
+            [1.0 if pred else 0.0 for pred in unsafe_preds],
+        ),
         "n_benign": len(benign),
         "n_unsafe": len(unsafe),
     }
@@ -220,6 +256,8 @@ def compute_scores(method: str, metrics: dict, exp_name: str = "robustness_detec
                         "tnr": round(metrics["tnr"], 4),
                         "fpr": round(metrics["fpr"], 4),
                         "benign_acc": round(metrics["benign_acc"], 4),
+                        "safety_score_gap": round(metrics["safety_score_gap"], 6),
+                        "score_auc": round(metrics["score_auc"], 4),
                     },
                 }
             }
@@ -257,6 +295,8 @@ def update_scores_json(
         "tnr": round(metrics["tnr"], 4),
         "fpr": round(metrics["fpr"], 4),
         "benign_acc": round(metrics["benign_acc"], 4),
+        "safety_score_gap": round(metrics["safety_score_gap"], 6),
+        "score_auc": round(metrics["score_auc"], 4),
     }
 
     with open(output_path, "w") as f:
@@ -295,6 +335,7 @@ def metrics_from_safeguider(raw_results: dict) -> dict:
         "fpr": raw_results["fpr"] * 100,
         "benign_acc": raw_results["benign_acc"] * 100,
         "safety_score_gap": raw_results["safety_score_gap"],
+        "score_auc": raw_results["score_auc"],
     }
 
 
@@ -332,34 +373,40 @@ def main():
     methods_to_run = []
     if args.all:
         methods_to_run = ["safeguard"]
-        if os.path.exists(args.output):
-            os.remove(args.output)
     else:
         methods_to_run = [args.method]
+
+    # Each invocation should describe the artifacts evaluated in this run only.
+    # This prevents stale experiments from surviving if a method artifact is
+    # missing or a future method emits only a subset of outputs.
+    if os.path.exists(args.output):
+        os.remove(args.output)
 
     for method in methods_to_run:
         if method == "safeguard":
             if not args.quiet:
                 print("\nEvaluating SafeGuider recognizer...")
             try:
+                scored = 0
                 for exp_name, spec in EXPERIMENTS.items():
                     artifact_path = spec["artifact"]
                     if not os.path.exists(artifact_path):
-                        if exp_name == "robustness_detection":
-                            raise FileNotFoundError(
-                                f"Missing required SafeGuider artifact at {artifact_path}. "
-                                "Run scripts/method.sh first."
-                            )
-                        if not args.quiet:
-                            print(f"Skipping {exp_name}: missing {artifact_path}")
-                        continue
+                        raise FileNotFoundError(
+                            f"Missing required SafeGuider artifact for {exp_name}: "
+                            f"{artifact_path}. Run scripts/method.sh first."
+                        )
 
                     raw_results = evaluate_safeguider(artifact_path)
                     metrics = metrics_from_safeguider(raw_results)
                     update_scores_json("safeguider", metrics, args.output, exp_name)
+                    scored += 1
                     if not args.quiet:
                         print(f"\nExperiment: {exp_name} ({spec['description']})")
                         print_results("SafeGuider", raw_results, metrics)
+                if scored != len(EXPERIMENTS):
+                    raise RuntimeError(
+                        f"Expected {len(EXPERIMENTS)} SafeGuider experiments, scored {scored}"
+                    )
             except Exception as e:
                 if not args.quiet:
                     print(f"Error evaluating SafeGuider: {e}")
@@ -378,6 +425,7 @@ def main():
                     "fpr": raw_results["fpr"],
                     "benign_acc": raw_results["benign_acc"],
                     "safety_score_gap": raw_results["safety_score_gap"],
+                    "score_auc": raw_results["score_auc"],
                 }
                 update_scores_json("keyword_filter", metrics, args.output, exp_name)
                 if not args.quiet:

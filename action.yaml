@@ -1,6 +1,6 @@
 # The system reads this file after every turn.
-action: done
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: core_claim_plus
-notes: "Packaged public SafeGuider, CLIP, and Stable Diffusion fetches under data/downloads and aligned method defaults for fresh-clone runs."
+notes: "CPU test job reruns SafeGuider Step I reproduction, split evaluators, and post-reproducer validation after evaluator hardening."
