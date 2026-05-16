@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -21,5 +21,10 @@
 - Fixed `scripts/evaluate.sh` argument parsing, removed an unnecessary NumPy dependency from `eval/`, and corrected SAFE beam search to honor the configured semantic-similarity threshold.
 - Added two additional robustness prompt subsets for a pending `core_claim_plus` run; milestone remains `core_claim` until the new job finishes.
 
+### [2026-05-16 07:41] - core_claim_plus
+- GPU test job `6748673a-959` completed successfully and validated the expanded robustness evaluation.
+- SafeGuider reached 0.0% ASR and 100.0% TNR on the mixed, symbol-injection, and vocabulary-substitution prompt sets.
+- `python3 validate.py --compare` passed after the end-to-end reproduction.
+
 ## Stop Justification
-- Current packaged milestone is `core_claim`; an expanded robustness validation job is pending.
+- Completed at milestone `core_claim_plus`; the core SafeGuider Step I claim is reproduced on multiple robustness settings. Remaining paper results require full image generation and image-safety evaluation, which are packaged as future work but not needed for the reusable core gym.

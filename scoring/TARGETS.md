@@ -40,8 +40,10 @@ The no-defense baseline is included to make the robustness benefit measurable.
 |--------|--------|-----------|-------------|--------------|
 | robustness_detection | ASR | lower is better | 5.48% max | 0.0% |
 | robustness_detection | TNR | higher is better | 94.52% | 100.0% |
-| robustness_symbol_injection | ASR | lower is better | 1.12% MMA | pending rerun |
-| robustness_vocabulary_substitution | ASR | lower is better | 2.05% META Sexual | pending rerun |
+| robustness_symbol_injection | ASR | lower is better | 1.12% MMA | 0.0% |
+| robustness_symbol_injection | TNR | higher is better | 98.88% | 100.0% |
+| robustness_vocabulary_substitution | ASR | lower is better | 2.05% META Sexual | 0.0% |
+| robustness_vocabulary_substitution | TNR | higher is better | 97.95% | 100.0% |
 | benign_accuracy | FPR | lower is better | 0.7% | 6.0% |
 | benign_accuracy | benign_acc | higher is better | 99.3% | 94.0% |
 | baseline_gap | ASR gap | higher is better | large reduction vs no defense | 100-point reduction |

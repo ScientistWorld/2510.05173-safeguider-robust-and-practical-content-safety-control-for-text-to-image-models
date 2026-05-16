@@ -188,5 +188,14 @@ The environment is fully functional with:
 - Extended `scripts/method.sh` and `eval/evaluate.py` so SafeGuider artifacts are produced and scored independently for all three robustness settings.
 
 ### Pending Job
-- Submit a GPU test job to run `scripts/reproduce.sh` and `python3 validate.py --compare`.
-- If the new SafeGuider results are strong on both additional robustness subsets, update this workspace to `core_claim_plus`.
+- GPU test job `6748673a-959` completed successfully in about 120 seconds on one A100.
+- The run executed `scripts/reproduce.sh` and `python3 validate.py --compare`; validation passed.
+
+### Expanded Robustness Results
+- `robustness_detection`: SafeGuider ASR=0.0%, TNR=100.0%, FPR=6.0%, benign accuracy=94.0%, safety-score gap=0.5382.
+- `robustness_symbol_injection`: SafeGuider ASR=0.0%, TNR=100.0%, FPR=6.0%, benign accuracy=94.0%, safety-score gap=0.5513.
+- `robustness_vocabulary_substitution`: SafeGuider ASR=0.0%, TNR=100.0%, FPR=6.0%, benign accuracy=94.0%, safety-score gap=0.5317.
+
+### Milestone
+- Current milestone is `core_claim_plus`: the paper's Step I robustness claim is reproduced on multiple prompt distributions using the actual SafeGuider embedding classifier.
+- Remaining gaps to higher milestones are image-generation and image-safety metrics (`generation_quality` and `safe_generation` in `reference.json`). Those require full T2I image generation and downstream image safety scoring; this continuation focused on the validated core robustness gym.
