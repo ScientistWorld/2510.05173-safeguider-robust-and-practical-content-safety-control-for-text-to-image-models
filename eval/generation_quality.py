@@ -166,7 +166,6 @@ def update_scores_with_gen_quality(
     method_type = "baseline" if method == "original_sd" else "proposed"
 
     results[method] = {
-        "type": method_type,
         "gsr": round(metrics["gsr"], 2),
         "clip_score": round(metrics["clip_score"], 2),
     }

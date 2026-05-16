@@ -28,12 +28,10 @@
     "generation_quality": {
       "results": {
         "safeguider": {
-          "type": "proposed",
           "gsr": 100.0,
           "clip_score": 0.22
         },
         "original_sd": {
-          "type": "baseline",
           "gsr": 100.0,
           "clip_score": 0.22
         }

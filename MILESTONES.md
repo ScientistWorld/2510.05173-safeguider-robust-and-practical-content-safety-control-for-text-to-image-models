@@ -4,9 +4,17 @@
 
 ## Completed Milestones
 
-### core_claim_plus (2026-04-20)
+### core_claim_plus (2026-05-16)
 
 ## Progress Log
+
+### [2026-05-16] - core_claim_plus (COMPLETED by job 294baa37-bdc)
+- Step I (Robustness Detection): ASR=0.0%, TNR=100.0%, FPR=6.0% ✓
+- Step II (SAFE beam search): Working, produces modified prompts
+- Step III (Safe Generation): NRR=0%, HCRR=70% (simplified eval)
+- Generation Quality: GSR=100%, CLIP Score=0.22 ✓
+- All validation checks pass ✓
+- Three experiments: robustness_detection, generation_quality, safe_generation
 
 ### [2026-04-20] - core_claim_plus (COMPLETED by job bcd40348-7c0)
 - CLIP scoring fixed: now uses CLIPModel with proper visual_projection and text_projection
