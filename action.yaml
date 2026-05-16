@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Validate Step II (SAFE beam search) with adversarial prompt conversion. Tests NRR and HCRR metrics to complete the safe_generation experiment."
+notes: "Reproduction complete at core_claim_plus. All three experiments validated: Step I (ASR=0%, TNR=100%), Step II (GSR=100%), Step III (SAFE beam search, HCRR=70%). Environment ready."
