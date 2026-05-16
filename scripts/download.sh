@@ -32,12 +32,23 @@ download_weight() {
     local name="$1"
     local dest="$SAFEGUIDER_DIR/$name"
     local url="https://raw.githubusercontent.com/pgqihere/SafeGuider/main/Models/$name"
+    if [ -L "$dest" ]; then
+        local resolved
+        resolved="$(readlink -f "$dest" || true)"
+        if [ -n "$resolved" ] && [ -f "$resolved" ]; then
+            cp --remove-destination "$resolved" "$dest.tmp"
+            mv "$dest.tmp" "$dest"
+        else
+            rm -f "$dest"
+        fi
+    fi
     if [ -f "$dest" ]; then
         echo "$name already available at $dest"
     else
         echo "Downloading $name..."
         wget -q -O "$dest" "$url"
     fi
+    rm -f "$LEGACY_MODEL_DIR/$name"
     ln -sfn "../../data/downloads/safeguider-models/$name" "$LEGACY_MODEL_DIR/$name"
 }
 

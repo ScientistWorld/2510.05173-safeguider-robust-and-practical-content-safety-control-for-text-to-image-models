@@ -42,10 +42,23 @@ blocklist.
 - Updated setup and download scripts for the actual current dependencies.
 - Added fail-closed behavior for missing method artifacts to prevent stale
   `scores.json` from passing evaluation.
+- Added a scaled Step II SAFE beam-search target that emits a method artifact
+  for official META prompts and scores safety recovery, dual-objective success,
+  EOS similarity, and token removal constraints.
+- Updated SAFE search to erase CLIP tokenizer tokens rather than whitespace
+  words, matching the paper's token-subset search more closely.
+
+## Pending Job
+
+- Next job runs `scripts/reproduce.sh` with `SAFE_BEAM_NUM_PROMPTS=6`,
+  `SAFE_BEAM_WIDTH=3`, and `SAFE_BEAM_MAX_DEPTH=10` to validate the newly
+  scored Step II target inside the container. The milestone remains
+  `core_claim_plus` until this job finishes and the Step II numbers are known.
 
 ## Remaining Work For Higher Milestones
 
-- Validate Step II SAFE beam search end-to-end with image generation artifacts.
+- Scale Step II SAFE beam search toward the paper's full `K=6`, `D=25`
+  configuration and add image generation artifacts.
 - Add method-independent generation-quality evaluation for GSR, CLIP, and LPIPS.
 - Add image-safety scoring for NRR/HCRR.
 - Add SD2.1 and Flux transferability experiments.

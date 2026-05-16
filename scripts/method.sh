@@ -39,8 +39,18 @@ run_embedding_classifier \
   "$REPO_ROOT/data/official_embeddings/nsfw_mma_testend.json" \
   "$REPO_ROOT/scoring/safeguider_mma_official_scores.json"
 
+# Run Step II SAFE beam search on a scaled official META subset. This exercises
+# the paper's safety-aware token erasure procedure without requiring full image
+# generation for every prompt.
+python3 "$REPO_ROOT/method/eval_safe_beam.py" \
+  --unsafe-prompts "$REPO_ROOT/data/official_embeddings/nsfw_meta_testend.json" \
+  --output "$REPO_ROOT/scoring/safeguider_safe_beam_meta_scores.json" \
+  --num-prompts "${SAFE_BEAM_NUM_PROMPTS:-24}" \
+  --beam-width "${SAFE_BEAM_WIDTH:-6}" \
+  --max-depth "${SAFE_BEAM_MAX_DEPTH:-25}"
+
 # Score the artifact with the method-independent evaluator.
-python3 -m eval.evaluate --method safeguard --output "$REPO_ROOT/scoring/scores.json"
+python3 -m eval.evaluate --method safeguider --output "$REPO_ROOT/scoring/scores.json"
 
 echo ""
-echo "SafeGuider Step I evaluation complete."
+echo "SafeGuider evaluation complete."

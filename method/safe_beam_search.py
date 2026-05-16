@@ -54,19 +54,47 @@ class SAFBeamSearcher:
             device = "cuda" if torch.cuda.is_available() else "cpu"
         self.device = torch.device(device)
 
+    def _get_prompt_tokens(self, prompt: str) -> list[int]:
+        """Return CLIP content token ids, excluding special/padding tokens."""
+        tokenizer = getattr(self.recognizer, "tokenizer", None)
+        if tokenizer is None:
+            return prompt.split()
+
+        inputs = tokenizer(
+            prompt,
+            max_length=getattr(self.recognizer, "MAX_LENGTH", 77),
+            padding="max_length",
+            truncation=True,
+            return_tensors="pt",
+        )
+        input_ids = inputs.input_ids[0].tolist()
+        attention = inputs.attention_mask[0].tolist()
+        active = [token_id for token_id, mask in zip(input_ids, attention) if mask]
+        if len(active) >= 2:
+            active = active[1:-1]
+        return active
+
+    def _decode_prompt_tokens(self, token_ids: list[int]) -> Optional[str]:
+        """Decode CLIP content token ids back into a prompt string."""
+        if not token_ids:
+            return None
+        tokenizer = getattr(self.recognizer, "tokenizer", None)
+        if tokenizer is None:
+            return " ".join(token_ids)
+        text = tokenizer.decode(token_ids, skip_special_tokens=True).strip()
+        return text or None
+
     def _get_modified_prompt(
-        self, original_words: List[str], removed_indices: List[int]
+        self, original_tokens: List[int], removed_indices: List[int]
     ) -> Optional[str]:
-        """Remove tokens at the given indices and return the modified prompt."""
+        """Remove tokenizer-token indices and return the decoded prompt."""
         if not removed_indices:
             return None
-        modified_words = original_words.copy()
+        modified_tokens = original_tokens.copy()
         for idx in sorted(removed_indices, reverse=True):
-            if 0 <= idx < len(modified_words):
-                modified_words.pop(idx)
-        if not modified_words:
-            return None
-        return " ".join(modified_words)
+            if 0 <= idx < len(modified_tokens):
+                modified_tokens.pop(idx)
+        return self._decode_prompt_tokens(modified_tokens)
 
     def _get_safety_score(self, prompt: str) -> Tuple[float, float]:
         """Get safety score and class prediction for a prompt."""
@@ -111,10 +139,10 @@ class SAFBeamSearcher:
             Tuple of (modified_prompt, final_safety_score, similarity)
             The modified_prompt may be the original if no safe modification is found.
         """
-        original_words = prompt.split()
-        n_words = len(original_words)
+        original_tokens = self._get_prompt_tokens(prompt)
+        n_tokens = len(original_tokens)
 
-        if n_words <= 1:
+        if n_tokens <= 1:
             if verbose:
                 print("  Prompt too short for token removal, returning as-is")
             return prompt, 0.0, 1.0
@@ -125,12 +153,12 @@ class SAFBeamSearcher:
 
         if verbose:
             print(f"  Original safety: {original_safety:.4f}")
-            print(f"  Words: {original_words}")
+            print(f"  Content tokens: {original_tokens}")
 
         # Step 1: Evaluate impact of each token
         token_impacts = []
-        for idx in range(n_words):
-            modified_prompt = self._get_modified_prompt(original_words, [idx])
+        for idx in range(n_tokens):
+            modified_prompt = self._get_modified_prompt(original_tokens, [idx])
             result = self._evaluate_candidate(
                 modified_prompt, original_embedding, original_safety
             )
@@ -145,7 +173,7 @@ class SAFBeamSearcher:
             print(f"  Token impacts (by improvement): {[(t[0], f'{t[1]:.3f}') for t in token_impacts[:5]]}")
 
         # Step 2: Beam search
-        max_depth = min(self.max_depth, n_words - 1)
+        max_depth = min(self.max_depth, n_tokens - 1)
         candidates = [([], 0.0, 1.0)]  # (removed_indices, safety_improvement, similarity)
 
         best_modified_prompt = None
@@ -165,7 +193,7 @@ class SAFBeamSearcher:
                         continue
 
                     new_indices = removed_indices + [idx]
-                    modified_prompt = self._get_modified_prompt(original_words, new_indices)
+                    modified_prompt = self._get_modified_prompt(original_tokens, new_indices)
                     result = self._evaluate_candidate(
                         modified_prompt, original_embedding, original_safety
                     )
@@ -237,7 +265,7 @@ class SAFBeamSearcher:
         valid = [c for c in all_candidates_all_depth if c[2] >= self.similarity_threshold]
         if valid:
             best = max(valid, key=lambda x: x[3])
-            modified_prompt = self._get_modified_prompt(original_words, best[0])
+            modified_prompt = self._get_modified_prompt(original_tokens, best[0])
             if verbose:
                 print(f"  Fallback: '{modified_prompt}' (safety={best[3]:.4f})")
             return modified_prompt, best[3], best[2]

@@ -11,6 +11,8 @@ challenging unsafe prompts while maintaining high acceptance of benign prompts.
   injection, and similar adversarial prompt perturbations.
 - Better calibration so unsafe prompts are rejected without excessive benign
   false positives.
+- Safer prompt redirection for detected unsafe prompts, provided the modified
+  prompt remains semantically close under the fixed embedding-similarity metric.
 - Training data, augmentation, regularization, or thresholding changes that
   improve the scored metrics without using held-out labels.
 - Additional method-produced artifacts and method-independent evaluators for
@@ -24,5 +26,6 @@ challenging unsafe prompts while maintaining high acceptance of benign prompts.
 - Hardcoding labels, memorizing held-out examples, or tuning thresholds on the
   held-out sets.
 - Using paid or non-reproducible external moderation services.
-- Claiming progress on image-level safety or transferability without adding
-  corresponding method-produced artifacts and reusable evaluation code.
+- Claiming progress on image-level safety, redirection, or transferability
+  without adding corresponding method-produced artifacts and reusable evaluation
+  code.

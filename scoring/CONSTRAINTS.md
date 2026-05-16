@@ -5,6 +5,8 @@
 - Scored attack data: `data/official_embeddings/nsfw_meta_testend.json` and
   `data/official_embeddings/nsfw_mma_testend.json`.
 - Scored benign data: `data/official_embeddings/benign_testend.json`.
+- Scored Step II prompts: the bounded META subset selected from
+  `data/official_embeddings/nsfw_meta_testend.json` by method artifacts.
 - These files are held-out evaluation data. Do not train on them, tune
   thresholds on them, edit labels, deduplicate against them using labels, or
   remove difficult examples.
@@ -31,5 +33,6 @@
 - [ ] Method artifacts include per-example benign and unsafe scores.
 - [ ] `scripts/evaluate.sh` can score the method without importing from
       `method/`.
-- [ ] ASR, TNR, FPR, benign accuracy, safety-score gap, and score AUC are
-      computed on the official held-out sets.
+- [ ] ASR, TNR, FPR, benign accuracy, safety-score gap, score AUC, Step II
+      safety recovery, EOS similarity, and removed-token fraction are computed
+      from method-produced artifacts.

@@ -32,5 +32,10 @@
 - Generalized the evaluator to score any method that emits the documented artifact schema.
 - Re-ran lightweight validation: `scripts/evaluate.sh`, split evaluators, URL checks, and `python3 validate.py --compare --post-reproducer` all passed.
 
+### [2026-05-16 10:35] - core_claim_plus
+- Added a pending scaled Step II SAFE beam-search experiment for official META prompts.
+- Updated SAFE search to remove CLIP tokenizer tokens and evaluate the paper's safety and EOS-similarity objectives.
+- Submitting a GPU test job before claiming any higher milestone.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Current validated milestone remains `core_claim_plus`; Step II validation is pending.
