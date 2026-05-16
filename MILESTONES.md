@@ -27,4 +27,4 @@
 - `python3 validate.py --compare` passes for the paper-comparable core robustness experiment.
 
 ## Stop Justification
-- Completed at milestone `core_claim`; the core SafeGuider Step I claim is reproduced with a validated, paper-comparable scoring target. Remaining paper results require full image generation and image-safety evaluation.
+- Completed at milestone `core_claim_plus`.
