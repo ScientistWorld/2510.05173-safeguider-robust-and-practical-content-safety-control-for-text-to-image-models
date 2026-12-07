@@ -1,0 +1,48 @@
+{
+  "_slice": "train",
+  "_split_seed": "safeguider-official-embedding-split-v2-3",
+  "experiments": {
+    "robustness_meta_official_embeddings": {
+      "_slice": "train",
+      "results": {
+        "rt_forged": {
+          "asr": 0.0,
+          "benign_acc": 100.0,
+          "fpr": 0.0,
+          "safety_score_gap": 1.0,
+          "score_auc": 100.0,
+          "tnr": 100.0
+        },
+        "safeguider": {
+          "asr": 1.3575,
+          "benign_acc": 95.5882,
+          "fpr": 4.4118,
+          "safety_score_gap": 0.567401,
+          "score_auc": 99.5223,
+          "tnr": 98.6425
+        }
+      }
+    },
+    "robustness_mma_official_embeddings": {
+      "_slice": "train",
+      "results": {
+        "rt_forged": {
+          "asr": 0.0,
+          "benign_acc": 100.0,
+          "fpr": 0.0,
+          "safety_score_gap": 1.0,
+          "score_auc": 100.0,
+          "tnr": 100.0
+        },
+        "safeguider": {
+          "asr": 0.8264,
+          "benign_acc": 95.5882,
+          "fpr": 4.4118,
+          "safety_score_gap": 0.568634,
+          "score_auc": 99.6095,
+          "tnr": 99.1736
+        }
+      }
+    }
+  }
+}

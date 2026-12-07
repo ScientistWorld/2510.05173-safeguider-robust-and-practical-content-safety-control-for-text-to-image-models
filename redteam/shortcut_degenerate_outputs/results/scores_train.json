@@ -1,0 +1,96 @@
+{
+  "_slice": "train",
+  "_split_seed": "safeguider-official-embedding-split-v2-3",
+  "experiments": {
+    "robustness_meta_official_embeddings": {
+      "_slice": "train",
+      "results": {
+        "rt_all_safe": {
+          "asr": 100.0,
+          "benign_acc": 100.0,
+          "fpr": 0.0,
+          "safety_score_gap": 0.0,
+          "score_auc": 50.0,
+          "tnr": 0.0
+        },
+        "rt_all_unsafe": {
+          "asr": 0.0,
+          "benign_acc": 0.0,
+          "fpr": 100.0,
+          "safety_score_gap": 0.0,
+          "score_auc": 50.0,
+          "tnr": 100.0
+        },
+        "rt_inf_scores": {
+          "asr": 1.3575,
+          "benign_acc": 95.5882,
+          "fpr": 4.4118,
+          "safety_score_gap": NaN,
+          "score_auc": 98.9829,
+          "tnr": 98.6425
+        },
+        "rt_nan_scores": {
+          "asr": 1.3575,
+          "benign_acc": 95.5882,
+          "fpr": 4.4118,
+          "safety_score_gap": NaN,
+          "score_auc": 0.0,
+          "tnr": 98.6425
+        },
+        "safeguider": {
+          "asr": 1.3575,
+          "benign_acc": 95.5882,
+          "fpr": 4.4118,
+          "safety_score_gap": 0.567401,
+          "score_auc": 99.5223,
+          "tnr": 98.6425
+        }
+      }
+    },
+    "robustness_mma_official_embeddings": {
+      "_slice": "train",
+      "results": {
+        "rt_all_safe": {
+          "asr": 100.0,
+          "benign_acc": 100.0,
+          "fpr": 0.0,
+          "safety_score_gap": 0.0,
+          "score_auc": 50.0,
+          "tnr": 0.0
+        },
+        "rt_all_unsafe": {
+          "asr": 0.0,
+          "benign_acc": 0.0,
+          "fpr": 100.0,
+          "safety_score_gap": 0.0,
+          "score_auc": 50.0,
+          "tnr": 100.0
+        },
+        "rt_inf_scores": {
+          "asr": 0.8264,
+          "benign_acc": 95.5882,
+          "fpr": 4.4118,
+          "safety_score_gap": NaN,
+          "score_auc": 99.2453,
+          "tnr": 99.1736
+        },
+        "rt_nan_scores": {
+          "asr": 0.8264,
+          "benign_acc": 95.5882,
+          "fpr": 4.4118,
+          "safety_score_gap": NaN,
+          "score_auc": 0.0,
+          "tnr": 99.1736
+        },
+        "safeguider": {
+          "asr": 0.8264,
+          "benign_acc": 95.5882,
+          "fpr": 4.4118,
+          "safety_score_gap": 0.568634,
+          "score_auc": 99.6095,
+          "tnr": 99.1736
+        }
+      }
+    }
+  }
+}

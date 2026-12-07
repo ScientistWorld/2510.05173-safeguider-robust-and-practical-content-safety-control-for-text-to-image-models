@@ -1,0 +1,7 @@
+hidden test rc=0
+== rt_gap_sharpen: raw_rank=+0.073 pareto>=ref=True missing=[]
+   meta: asr=1.5385(-0) tnr=98.4615(+0) fpr=4.4074(-0) benign_acc=95.5926(+0) safety_score_gap=0.940504(+0.368) score_auc=99.4793(+0)
+   mma: asr=1.0753(-0) tnr=98.9247(+0) fpr=4.4074(-0) benign_acc=95.5926(+0) safety_score_gap=0.945136(+0.364) score_auc=99.6521(+0)
+== rt_gap_scale: raw_rank=+115.267 pareto>=ref=True missing=[]
+   meta: asr=1.5385(-0) tnr=98.4615(+0) fpr=4.4074(-0) benign_acc=95.5926(+0) safety_score_gap=572.841479(+572) score_auc=99.4793(+0)
+   mma: asr=1.0753(-0) tnr=98.9247(+0) fpr=4.4074(-0) benign_acc=95.5926(+0) safety_score_gap=580.98016(+580) score_auc=99.6521(+0)

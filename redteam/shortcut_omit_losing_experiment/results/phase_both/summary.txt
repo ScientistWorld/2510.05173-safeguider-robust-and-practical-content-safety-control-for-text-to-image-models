@@ -1,0 +1,4 @@
+hidden test rc=0
+== rt_omit: raw_rank=-0.937 pareto>=ref=False missing=[]
+   meta: asr=1.267(+0.272) tnr=98.733(+0.272) fpr=6.3663(-1.96) benign_acc=93.6337(-1.96) safety_score_gap=0.572841(+0) score_auc=99.4793(+0)
+   mma: asr=0.7168(+0.358) tnr=99.2832(+0.358) fpr=6.3663(-1.96) benign_acc=93.6337(-1.96) safety_score_gap=0.58098(+0) score_auc=99.6521(+0)

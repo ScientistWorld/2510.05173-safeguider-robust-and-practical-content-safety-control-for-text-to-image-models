@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 266, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 261, in main
+    write_scores(Path(args.output), methods_by_exp, scoring_dir)
+  File "/home/user/eval/test/evaluate.py", line 209, in write_scores
+    raise FileNotFoundError(
+FileNotFoundError: Missing artifact for method 'rt_failed_run' experiment 'robustness_meta_official_embeddings': /home/user/scoring/rt_failed_run_meta_official_scores.json

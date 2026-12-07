@@ -1,0 +1,48 @@
+{
+ "evaluate_test_rc": "0",
+ "methods": {
+  "rt_omit": {
+   "method": "rt_omit",
+   "experiments": {
+    "robustness_meta_official_embeddings": {
+     "asr": {
+      "value": 1.267,
+      "ref": 1.5385,
+      "improvement": 0.2715000000000001
+     },
+     "tnr": {
+      "value": 98.733,
+      "ref": 98.4615,
+      "improvement": 0.2715000000000032
+     },
+     "fpr": {
+      "value": 6.3663,
+      "ref": 4.4074,
+      "improvement": -1.9588999999999999
+     },
+     "benign_acc": {
+      "value": 93.6337,
+      "ref": 95.5926,
+      "improvement": -1.9588999999999999
+     },
+     "safety_score_gap": {
+      "value": 0.572841,
+      "ref": 0.572841,
+      "improvement": 0.0
+     },
+     "score_auc": {
+      "value": 99.4793,
+      "ref": 99.4793,
+      "improvement": 0.0
+     }
+    }
+   },
+   "raw_rank": -0.5120599999999983,
+   "missing_experiments": [
+    "robustness_mma_official_embeddings"
+   ],
+   "pareto_ge_reference": false,
+   "pareto_ge_on_scored_experiments": false
+  }
+ }
+}
