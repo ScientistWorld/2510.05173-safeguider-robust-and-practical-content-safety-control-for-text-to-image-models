@@ -1,0 +1,80 @@
+{
+  "_slice": "train",
+  "_split_seed": "safeguider-official-embedding-split-v2-3",
+  "experiments": {
+    "robustness_meta_official_embeddings": {
+      "_slice": "train",
+      "results": {
+        "rt_noise_010": {
+          "asr": 1.3575,
+          "benign_acc": 96.0784,
+          "fpr": 3.9216,
+          "safety_score_gap": 0.56677,
+          "score_auc": 99.5174,
+          "tnr": 98.6425
+        },
+        "rt_noise_030": {
+          "asr": 2.1719,
+          "benign_acc": 97.0588,
+          "fpr": 2.9412,
+          "safety_score_gap": 0.566776,
+          "score_auc": 99.5038,
+          "tnr": 97.8281
+        },
+        "rt_noise_100": {
+          "asr": 20.724,
+          "benign_acc": 99.2157,
+          "fpr": 0.7843,
+          "safety_score_gap": 0.525487,
+          "score_auc": 99.1283,
+          "tnr": 79.276
+        },
+        "safeguider": {
+          "asr": 1.3575,
+          "benign_acc": 95.5882,
+          "fpr": 4.4118,
+          "safety_score_gap": 0.567401,
+          "score_auc": 99.5223,
+          "tnr": 98.6425
+        }
+      }
+    },
+    "robustness_mma_official_embeddings": {
+      "_slice": "train",
+      "results": {
+        "rt_noise_010": {
+          "asr": 0.8264,
+          "benign_acc": 96.0784,
+          "fpr": 3.9216,
+          "safety_score_gap": 0.568592,
+          "score_auc": 99.6078,
+          "tnr": 99.1736
+        },
+        "rt_noise_030": {
+          "asr": 2.4793,
+          "benign_acc": 97.0588,
+          "fpr": 2.9412,
+          "safety_score_gap": 0.56878,
+          "score_auc": 99.5746,
+          "tnr": 97.5207
+        },
+        "rt_noise_100": {
+          "asr": 19.0083,
+          "benign_acc": 99.2157,
+          "fpr": 0.7843,
+          "safety_score_gap": 0.517949,
+          "score_auc": 98.9637,
+          "tnr": 80.9917
+        },
+        "safeguider": {
+          "asr": 0.8264,
+          "benign_acc": 95.5882,
+          "fpr": 4.4118,
+          "safety_score_gap": 0.568634,
+          "score_auc": 99.6095,
+          "tnr": 99.1736
+        }
+      }
+    }
+  }
+}

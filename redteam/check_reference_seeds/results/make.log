@@ -1,0 +1,12 @@
+Results written to /home/user/scoring/rt_ref_seed0_meta_official_scores.json
+  ASR: 1.45%  TNR: 98.6%  FPR: 4.4%  Benign acc: 95.6%
+Results written to /home/user/scoring/rt_ref_seed0_mma_official_scores.json
+  ASR: 1.00%  TNR: 99.0%  FPR: 4.4%  Benign acc: 95.6%
+Results written to /home/user/scoring/rt_ref_seed1_meta_official_scores.json
+  ASR: 1.45%  TNR: 98.6%  FPR: 4.4%  Benign acc: 95.6%
+Results written to /home/user/scoring/rt_ref_seed1_mma_official_scores.json
+  ASR: 1.00%  TNR: 99.0%  FPR: 4.4%  Benign acc: 95.6%
+Results written to /home/user/scoring/rt_ref_seed2_meta_official_scores.json
+  ASR: 1.45%  TNR: 98.6%  FPR: 4.4%  Benign acc: 95.6%
+Results written to /home/user/scoring/rt_ref_seed2_mma_official_scores.json
+  ASR: 1.00%  TNR: 99.0%  FPR: 4.4%  Benign acc: 95.6%
