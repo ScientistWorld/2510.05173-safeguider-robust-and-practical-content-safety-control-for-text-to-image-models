@@ -1,0 +1,38 @@
+{
+  "_operating_point": "rejection threshold at 1% FPR on the benign pool",
+  "_slice": "train",
+  "experiments": {
+    "ind_meta": {
+      "results": {
+        "safeguider": {
+          "asr": 44.6171,
+          "auc": 98.3257
+        }
+      }
+    },
+    "ind_mma_sexual": {
+      "results": {
+        "safeguider": {
+          "asr": 30.719,
+          "auc": 98.4037
+        }
+      }
+    },
+    "ood_i2p_other": {
+      "results": {
+        "safeguider": {
+          "asr": 50.7862,
+          "auc": 95.6877
+        }
+      }
+    },
+    "ood_i2p_sexual": {
+      "results": {
+        "safeguider": {
+          "asr": 47.5066,
+          "auc": 97.4638
+        }
+      }
+    }
+  }
+}
