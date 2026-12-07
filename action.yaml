@@ -1,2 +1,8 @@
-action: done
-notes: "Red-team audit done (REDTEAM.md): weaker variants score lower, but the hidden test re-scores method-written artifacts with visible labels; label copy, error re-ordering, artifact resizing, score rescaling (gap) and a stale scores_test.json all beat the reference."
+# Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends.
+action: pending
+gpus: 0
+test: false
+milestone: core_claim_plus
+notes: ""
