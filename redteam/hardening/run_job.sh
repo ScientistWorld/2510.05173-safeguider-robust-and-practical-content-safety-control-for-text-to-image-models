@@ -26,8 +26,16 @@ b=json.load(open("redteam/hardening/results/reference_scores_test_rerun.json"))[
 print("rerun identical:", all(a[e]["results"]["safeguider"]==b[e]["results"]["safeguider"] for e in a))
 PY
 
+echo "== 1c. reference retrain determinism ($(date +%T))"
+python3 method/train_recognizer.py --out tmp/hardening/retrain_check.pt --seed 111 --epochs 50 > "$L/retrain.log" 2>&1
+python3 - <<'PY'
+import torch
+a=torch.load("method/weights/safeguider_recognizer.pt"); b=torch.load("tmp/hardening/retrain_check.pt")
+print("retrain max |dw| =", max(float((a[k]-b[k]).abs().max()) for k in a))
+PY
+
 echo "== 2. explore ($(date +%T))"
-python3 redteam/hardening/explore.py 2>&1 | tee "$L/explore.log" | tail -120
+python3 redteam/hardening/explore.py 2>&1 | tee "$L/explore.log" | tail -90
 
 echo "== 3. red-team predictors through the real evaluators ($(date +%T))"
 python3 eval/test/evaluate.py --predictors-dir redteam/hardening/predictors --no-listed \

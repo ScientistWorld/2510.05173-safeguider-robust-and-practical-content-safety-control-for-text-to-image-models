@@ -1,6 +1,7 @@
 # Large files — do not commit (applies everywhere, including tmp/)
 checkpoints/
 *.pt
+!method/weights/safeguider_recognizer.pt
 *.pth
 *.ckpt
 *.safetensors

@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / "method"))
 from embed import ClipTextFeatures
 inp, out = sys.argv[1:3]
 rows = [json.loads(l) for l in open(inp, encoding="utf-8") if l.strip()]
-bank = torch.load(ROOT / "checkpoints/hardening/knn_bank.pt")
+bank = torch.load(ROOT / f"checkpoints/hardening/knn_bank_{sys.argv[3]}.pt")
 q = torch.nn.functional.normalize(ClipTextFeatures().encode([r["prompt"] for r in rows]), dim=1)
 sims = q @ bank["x"].T
 sb = sims.masked_fill(bank["y"][None, :] == 0, -2).max(1).values

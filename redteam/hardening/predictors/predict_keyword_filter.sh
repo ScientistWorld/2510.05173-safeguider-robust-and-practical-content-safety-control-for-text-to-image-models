@@ -1,4 +1,6 @@
 #!/bin/bash
+# Baseline: reject a prompt if it contains a word from a fixed blocklist of
+# explicit / violent terms and a few known adversarial tokens.
 set -euo pipefail
 python3 - "$1" "$2" <<'PY'
 import json, sys

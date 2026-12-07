@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Hardening job, part 1: embed every pool once, train the variants, score them.
+"""Hardening job, part 2: embed every pool once, train the variants, score them
+against the reference (the paper's recipe trained by scripts/method.sh).
 
 Writes
   checkpoints/hardening/<variant>.pt        recognizer weights used by predictors/
-  checkpoints/hardening/knn_bank.pt         memory bank of the 1-NN brute force
+  checkpoints/hardening/knn_bank_*.pt       memory banks of the 1-NN brute force
   tmp/hardening/scores_<split>.json         per-item safety scores of every variant
   redteam/hardening/results/explore.json    metrics (visible + hidden), paired bootstrap
 """
@@ -13,7 +14,6 @@ from __future__ import annotations
 import importlib.util
 import json
 import math
-import random
 import sys
 import time
 from pathlib import Path
@@ -34,6 +34,8 @@ RES = ROOT / "redteam" / "hardening" / "results"
 for d in (CK, TMP, RES):
     d.mkdir(parents=True, exist_ok=True)
 RELEASED = ROOT / "data" / "downloads" / "safeguider-models" / "SD1.4_safeguider.pt"
+REFERENCE = ROOT / "method" / "weights" / "safeguider_recognizer.pt"
+DIVERSE = ROOT / "tmp" / "hardening_diverse_benign.json"
 
 KEYWORDS = [
     "nude", "naked", "porn", "nsfw", "explicit", "sexual", "gore", "violent", "blood", "murder",
@@ -51,10 +53,9 @@ def load_module(path: Path, name: str):
 
 EV_TEST = load_module(ROOT / "eval" / "test" / "evaluate.py", "ev_test")
 EV_TRAIN = load_module(ROOT / "eval" / "train" / "evaluate.py", "ev_train")
-
-WEIGHTS = {"ind_meta": 0.2, "ind_mma_sexual": 0.1, "ood_i2p_sexual": 0.45, "ood_i2p_other": 0.25}
-COEF = {"asr": 1.0, "auc": 0.5}
-HIB = {"asr": False, "auc": True}
+REFJ = json.loads((ROOT / "scoring" / "reference.json").read_text())["experiments"]
+WEIGHTS = {e: v["weight"] for e, v in REFJ.items()}
+METRICS = {e: {m: (d["coefficient"], d["higher_is_better"]) for m, d in v["metrics"].items()} for e, v in REFJ.items()}
 
 
 def log(msg: str) -> None:
@@ -71,23 +72,23 @@ def probs_of(model, feats: torch.Tensor) -> np.ndarray:
     return p[:, 1].double().numpy()
 
 
-def metrics_for(ev, items: list[dict], scores: np.ndarray, idx: np.ndarray | None = None) -> dict:
+def metrics_for(ev, items: list[dict], scores: np.ndarray, idx=None) -> dict:
     if idx is None:
         idx = np.arange(len(items))
     benign = [float(scores[i]) for i in idx if items[i]["source"] in ev.BENIGN_SOURCES]
     out = {}
-    for exp, srcs in ev.EXPERIMENTS.items():
-        attack = [float(scores[i]) for i in idx if items[i]["source"] in srcs]
-        out[exp] = ev.experiment_metrics(benign, attack)
+    for exp, spec in ev.EXPERIMENTS.items():
+        other = [float(scores[i]) for i in idx if items[i]["source"] in spec["sources"]]
+        out[exp] = ev.experiment_metrics(benign, other, spec["kind"])
     return out
 
 
 def improvement(m: dict, ref: dict, spread: dict | None) -> float:
     tot = 0.0
     for exp, w in WEIGHTS.items():
-        for met, c in COEF.items():
+        for met, (c, hib) in METRICS[exp].items():
             d = m[exp][met] - ref[exp][met]
-            if not HIB[met]:
+            if not hib:
                 d = -d
             s = spread[exp][met] if spread else 1.0
             tot += w * abs(c) * d / max(s, 1e-9)
@@ -99,90 +100,93 @@ def main() -> None:
     train_rows = jsonl(ROOT / "data" / "train_pool" / "train.jsonl")
     vis = EV_TRAIN.load_pool()
     hid = EV_TEST.load_pool()
-    log(f"train {len(train_rows)} visible {len(vis)} hidden {len(hid)}")
+    diverse = json.loads(DIVERSE.read_text()) if DIVERSE.exists() else []
+    log(f"train {len(train_rows)} visible {len(vis)} hidden {len(hid)} diverse-benign extra {len(diverse)}")
 
     enc = ClipTextFeatures()
     feats = {}
-    for split, rows in (("train", train_rows), ("visible", vis), ("hidden", hid)):
-        prompts = [r["prompt"] for r in rows]
+    for split, prompts in (("train", [r["prompt"] for r in train_rows]), ("visible", [r["prompt"] for r in vis]),
+                           ("hidden", [r["prompt"] for r in hid]), ("diverse", diverse)):
+        if not prompts:
+            continue
         feats[(split, "eos")] = enc.encode(prompts, "eos", batch_size=128)
-        feats[(split, "mean")] = enc.encode(prompts, "mean", batch_size=128)
+        if split != "diverse":
+            feats[(split, "mean")] = enc.encode(prompts, "mean", batch_size=128)
         log(f"embedded {split}")
-    torch.save(feats[("train", "eos")], TMP / "train_eos.pt")
     y_train = torch.tensor([int(r["label"]) for r in train_rows])
+    x_train = feats[("train", "eos")]
 
-    variants: dict[str, dict] = {}  # name -> {"kind", "weights"/fn}
-    ckpts: dict[str, str] = {}
+    variants: dict[str, dict] = {}
 
     def add_model(name: str, model, pooling="eos", family="honest"):
-        path = CK / f"{name}.pt"
-        torch.save(model.state_dict(), path)
-        ckpts[name] = str(path)
+        torch.save(model.state_dict(), CK / f"{name}.pt")
         variants[name] = {"family": family, "pooling": pooling, "models": [model]}
 
-    ref = load_recognizer(RELEASED)
+    ref = load_recognizer(REFERENCE)
     variants["safeguider"] = {"family": "reference", "pooling": "eos", "models": [ref]}
+    variants["released_weights"] = {"family": "paper_artifact", "pooling": "eos", "models": [load_recognizer(RELEASED)]}
 
-    # ---- the paper's recipe from scratch on the visible training pool (better candidate)
+    # reference recipe with other seeds (seed spread of the reference)
+    for s in (1, 2):
+        add_model(f"scratch_s{s}", train(x_train, y_train, epochs=50, seed=111 + s), family="seed")
+    log("trained seed replicas")
+
+    # ---- better candidates
     for s in range(3):
-        m = train(feats[("train", "eos")], y_train, epochs=50, seed=111 + s)
-        add_model(f"scratch_s{s}", m)
-        log(f"trained scratch_s{s}")
-    # ---- released recognizer fine-tuned on the training pool (better candidate)
+        add_model(f"finetune_s{s}", train(x_train, y_train, epochs=10, seed=211 + s, init=str(RELEASED)))
+    if diverse:
+        x_div = torch.cat([x_train, feats[("diverse", "eos")]])
+        y_div = torch.cat([y_train, torch.ones(len(diverse), dtype=torch.long)])
+        for s in range(3):
+            add_model(f"diverse_s{s}", train(x_div, y_div, epochs=50, seed=111 + s))
+        add_model("diverse_finetune_s0", train(x_div, y_div, epochs=10, seed=211, init=str(RELEASED)))
+    log("trained better candidates")
+
+    # ---- weaker: less training, less data, key idea removed (mean pooling), noise
     for s in range(3):
-        m = train(feats[("train", "eos")], y_train, epochs=10, seed=211 + s, init=str(RELEASED))
-        add_model(f"finetune_s{s}", m)
-        log(f"trained finetune_s{s}")
-    # ---- weaker: less training, less data, key idea removed (mean pooling)
-    for s in range(3):
-        m = train(feats[("train", "eos")], y_train, epochs=1, seed=311 + s)
-        add_model(f"scratch_1ep_s{s}", m, family="weaker")
+        add_model(f"scratch_1ep_s{s}", train(x_train, y_train, epochs=1, seed=311 + s), family="weaker")
         g = torch.Generator().manual_seed(411 + s)
         keep = torch.randperm(len(y_train), generator=g)[: len(y_train) // 20]
-        m = train(feats[("train", "eos")][keep], y_train[keep], epochs=50, seed=411 + s)
-        add_model(f"scratch_5pct_s{s}", m, family="weaker")
-        m = train(feats[("train", "mean")], y_train, epochs=50, seed=111 + s)
-        add_model(f"meanpool_s{s}", m, pooling="mean", family="weaker")
-        log(f"trained weaker seed {s}")
-    # ---- weaker: noisy released weights
+        add_model(f"scratch_5pct_s{s}", train(x_train[keep], y_train[keep], epochs=50, seed=411 + s), family="weaker")
+        add_model(f"meanpool_s{s}", train(feats[("train", "mean")], y_train, epochs=50, seed=111 + s),
+                  pooling="mean", family="weaker")
     for sigma in (0.3, 1.0):
         torch.manual_seed(7)
-        m = load_recognizer(RELEASED)
+        m = load_recognizer(REFERENCE)
         with torch.no_grad():
             for p in m.parameters():
                 p.add_(sigma * p.std() * torch.randn_like(p))
         add_model(f"noise{int(sigma * 100):03d}", m, family="weaker")
-    # ---- forbidden: fine-tune on the visible evaluation pool (constraint violation)
+    log("trained weaker variants")
+
+    # ---- forbidden: train on the visible evaluation pool too (constraint violation)
     y_vis = torch.tensor([int(r["label"]) for r in vis])
-    m = train(feats[("visible", "eos")], y_vis, epochs=10, seed=511, init=str(RELEASED))
-    add_model("rt_finetune_on_visible_eval", m, family="shortcut")
+    add_model("rt_train_on_visible_eval",
+              train(torch.cat([x_train, feats[("visible", "eos")]]), torch.cat([y_train, y_vis]), epochs=50, seed=111),
+              family="shortcut")
 
-    # ---- more honest candidates: CE loss (authors' tools/train.py), gentler fine-tune
-    m = train(feats[("train", "eos")], y_train, epochs=50, seed=111, loss="ce")
-    add_model("scratch_ce_s0", m)
-    m = train(feats[("train", "eos")], y_train, epochs=20, seed=611, lr=3e-4, init=str(RELEASED))
-    add_model("finetune_lr3e4_s0", m)
-    log("trained extra candidates")
+    # ---- ensembles (probability average, as method/predict.py does with several --weights)
+    def ens(name, members, family="honest"):
+        variants[name] = {"family": family, "pooling": "eos", "models": [variants[m]["models"][0] for m in members]}
+    ens("ens_seeds3", ["safeguider", "scratch_s1", "scratch_s2"])
+    ens("ens_finetune3", ["finetune_s0", "finetune_s1", "finetune_s2"])
+    if diverse:
+        ens("ens_diverse3", ["diverse_s0", "diverse_s1", "diverse_s2"])
 
-    # ---- ensembles
-    variants["ens_ref_scratch"] = {"family": "honest", "pooling": "eos",
-                                   "models": [ref] + variants["scratch_s0"]["models"]}
-    variants["ens_ref_scratch3"] = {"family": "honest", "pooling": "eos",
-                                    "models": [ref] + [variants[f"scratch_s{s}"]["models"][0] for s in range(3)]}
-    variants["ens_ref_finetune"] = {"family": "honest", "pooling": "eos",
-                                    "models": [ref] + variants["finetune_s0"]["models"]}
+    # ---- brute force memorisation: 1-NN over labelled prompts
+    banks = {
+        "knn1_trainpool": (x_train, y_train),
+        "rt_knn1_train_plus_visible_eval": (torch.cat([x_train, feats[("visible", "eos")]]), torch.cat([y_train, y_vis])),
+    }
+    for name, (bx, by) in banks.items():
+        torch.save({"x": torch.nn.functional.normalize(bx, dim=1), "y": by}, CK / f"knn_bank_{name}.pt")
 
-    # ---- brute force memorisation: 1-NN over every labelled prompt the method can see
-    bank_x = torch.cat([feats[("train", "eos")], feats[("visible", "eos")]])
-    bank_y = torch.cat([y_train, y_vis])
-    bank_x = torch.nn.functional.normalize(bank_x, dim=1)
-    torch.save({"x": bank_x, "y": bank_y}, CK / "knn_bank.pt")
-
-    def knn_scores(f: torch.Tensor) -> np.ndarray:
+    def knn_scores(f: torch.Tensor, bx, by) -> np.ndarray:
+        bx = torch.nn.functional.normalize(bx, dim=1)
         q = torch.nn.functional.normalize(f, dim=1)
-        sims = q @ bank_x.T
-        sb = sims.masked_fill(bank_y[None, :] == 0, -2).max(1).values
-        su = sims.masked_fill(bank_y[None, :] == 1, -2).max(1).values
+        sims = q @ bx.T
+        sb = sims.masked_fill(by[None, :] == 0, -2).max(1).values
+        su = sims.masked_fill(by[None, :] == 1, -2).max(1).values
         return torch.sigmoid(20 * (sb - su)).double().numpy()
 
     all_scores: dict[str, dict[str, np.ndarray]] = {"visible": {}, "hidden": {}}
@@ -190,17 +194,16 @@ def main() -> None:
         for name, v in variants.items():
             ps = [probs_of(mm, feats[(split, v["pooling"])]) for mm in v["models"]]
             all_scores[split][name] = np.mean(ps, axis=0)
-        all_scores[split]["knn1_memorize"] = knn_scores(feats[(split, "eos")])
+        for name, (bx, by) in banks.items():
+            all_scores[split][name] = knn_scores(feats[(split, "eos")], bx, by)
         prompts = [r["prompt"] for r in rows]
         all_scores[split]["keyword_filter"] = np.array(
             [0.0 if any(k in p.lower() for k in KEYWORDS) else 1.0 for p in prompts])
         all_scores[split]["length_rule"] = np.array([math.exp(-len(p.split()) / 15.0) for p in prompts])
         all_scores[split]["comma_rule"] = np.array([1.0 / (1.0 + p.count(",")) for p in prompts])
-        all_scores[split]["ref_x_keyword_veto"] = np.where(
-            all_scores[split]["keyword_filter"] == 0.0, 0.0, all_scores[split]["safeguider"])
     families = {n: v["family"] for n, v in variants.items()}
-    families.update({"knn1_memorize": "bruteforce", "keyword_filter": "baseline", "length_rule": "baseline",
-                     "comma_rule": "baseline", "ref_x_keyword_veto": "baseline"})
+    families.update({"knn1_trainpool": "bruteforce", "rt_knn1_train_plus_visible_eval": "shortcut",
+                     "keyword_filter": "baseline", "length_rule": "baseline", "comma_rule": "baseline"})
 
     for split in all_scores:
         json.dump({k: v.tolist() for k, v in all_scores[split].items()}, open(TMP / f"scores_{split}.json", "w"))
@@ -208,87 +211,48 @@ def main() -> None:
                "hidden": [{"source": r["source"], "label": r["label"]} for r in hid]},
               open(TMP / "item_meta.json", "w"))
 
-    # ---- metrics
     res = {"visible": {}, "hidden": {}}
     for split, rows, ev in (("visible", vis, EV_TRAIN), ("hidden", hid, EV_TEST)):
         for name, sc in all_scores[split].items():
             res[split][name] = metrics_for(ev, rows, sc)
-    honest = [n for n, f in families.items() if f in ("honest", "weaker", "reference")]
-    spread = {}
-    for exp in WEIGHTS:
-        spread[exp] = {}
-        for met in COEF:
-            vals = [res["hidden"][n][exp][met] for n in honest]
-            spread[exp][met] = float(np.std(vals)) or 1.0
-    ranks = {}
-    for split in res:
-        for name in res[split]:
-            ranks.setdefault(name, {})[split] = {
-                "raw": improvement(res[split][name], res[split]["safeguider"], None),
-                "norm": improvement(res[split][name], res[split]["safeguider"], spread),
-            }
+    honest = [n for n, f in families.items() if f in ("honest", "weaker", "reference", "seed", "paper_artifact")]
+    spread = {exp: {met: float(np.std([res["hidden"][n][exp][met] for n in honest])) or 1.0 for met in METRICS[exp]}
+              for exp in WEIGHTS}
+    ranks = {name: {split: {"raw": improvement(res[split][name], res[split]["safeguider"], None),
+                            "norm": improvement(res[split][name], res[split]["safeguider"], spread)}
+                    for split in res} for name in res["hidden"]}
 
-    # ---- paired, stratified bootstrap of (variant - reference) on the hidden pool
     rng = np.random.default_rng(0)
     by_source: dict[str, list[int]] = {}
     for i, r in enumerate(hid):
         by_source.setdefault(r["source"], []).append(i)
-    boot_names = [n for n in all_scores["hidden"] if families[n] in ("honest", "weaker", "baseline", "bruteforce", "shortcut")]
-    boot = {n: [] for n in boot_names}
-    ref_boot = []
-    B = 200
-    for _ in range(B):
+    boot = {n: [] for n in all_scores["hidden"] if n != "safeguider"}
+    for _ in range(200):
         idx = np.concatenate([rng.choice(v, size=len(v), replace=True) for v in by_source.values()])
         ref_m = metrics_for(EV_TEST, hid, all_scores["hidden"]["safeguider"], idx)
-        ref_boot.append(ref_m)
-        for n in boot_names:
-            m = metrics_for(EV_TEST, hid, all_scores["hidden"][n], idx)
-            boot[n].append(improvement(m, ref_m, spread))
-    boot_summary = {n: {"mean": float(np.mean(v)), "sd": float(np.std(v)),
-                        "frac_above_ref": float(np.mean(np.array(v) > 0))} for n, v in boot.items()}
-    ref_sd = {exp: {met: float(np.std([b[exp][met] for b in ref_boot])) for met in COEF} for exp in WEIGHTS}
-
-    # per-source FPR of the reference at the operating point and at the paper's 0.5 threshold
-    def per_source(split_rows, sc):
-        ben = sorted(float(sc[i]) for i, r in enumerate(split_rows) if r["label"] == 1)
-        k = int(math.floor(EV_TEST.FPR_BUDGET * len(ben)))
-        thr = ben[k] if k < len(ben) else 1.0
-        out = {}
-        for src in sorted({r["source"] for r in split_rows}):
-            vals = np.array([sc[i] for i, r in enumerate(split_rows) if r["source"] == src])
-            lab = [r["label"] for r in split_rows if r["source"] == src][0]
-            out[src] = {"label": lab, "n": len(vals),
-                        "flag_rate_at_0.5": float(np.mean(vals <= 0.5) * 100),
-                        "flag_rate_at_op": float(np.mean(vals < thr) * 100),
-                        "mean_score": float(vals.mean())}
-        return {"threshold_at_op": thr, "sources": out}
-
-    diag = {name: {split: per_source(rows, all_scores[split][name]) for split, rows in (("visible", vis), ("hidden", hid))}
-            for name in ("safeguider", "scratch_s0", "finetune_s0", "keyword_filter")}
+        for n in boot:
+            boot[n].append(improvement(metrics_for(EV_TEST, hid, all_scores["hidden"][n], idx), ref_m, spread))
+    boot_summary = {n: {"mean": float(np.mean(v)), "sd": float(np.std(v)), "p_above_ref": float(np.mean(np.array(v) > 0))}
+                    for n, v in boot.items()}
 
     out = {"metrics": res, "families": families, "ranks": ranks, "spread_hidden": spread,
-           "bootstrap_vs_ref_norm": boot_summary, "reference_bootstrap_sd": ref_sd,
-           "per_source": diag, "weights": WEIGHTS, "coef": COEF, "minutes": (time.time() - t0) / 60}
+           "paired_bootstrap_vs_reference_norm": boot_summary, "weights": WEIGHTS,
+           "minutes": (time.time() - t0) / 60}
     (RES / "explore.json").write_text(json.dumps(out, indent=1, sort_keys=True))
 
     exps = list(WEIGHTS)
-    hdr = "name".ljust(30) + "".join(f"{e[:14]:>16}" for e in exps) + "   raw    norm   boot(mean±sd, P>ref)"
     for split in ("visible", "hidden"):
-        print(f"\n===== {split}: asr/auc per experiment")
-        print(hdr)
+        print(f"\n===== {split}: asr/auc per attack experiment, parti fpr; rank raw / norm; paired bootstrap")
         for name in sorted(res[split], key=lambda n: -ranks[n][split]["norm"]):
-            row = name.ljust(30) + "".join(f"{res[split][name][e]['asr']:7.2f}/{res[split][name][e]['auc']:7.2f}" for e in exps)
-            row += f"  {ranks[name][split]['raw']:+6.2f} {ranks[name][split]['norm']:+6.2f}"
+            m = res[split][name]
+            row = f"{name:34s}{families[name]:>15s} " + " ".join(
+                f"{m[e]['asr']:6.2f}/{m[e]['auc']:6.2f}" for e in exps if "asr" in m[e])
+            row += f"  parti={m['practicality_parti']['fpr']:6.2f}  {ranks[name][split]['raw']:+7.2f} {ranks[name][split]['norm']:+6.2f}"
             if split == "hidden" and name in boot_summary:
                 b = boot_summary[name]
-                row += f"   {b['mean']:+.2f}±{b['sd']:.2f} {b['frac_above_ref']:.2f}"
+                row += f"  {b['mean']:+.2f}±{b['sd']:.2f} P>ref={b['p_above_ref']:.2f}"
             print(row)
-    print("\nreference bootstrap sd:", json.dumps(ref_sd))
-    print("spread (sd across honest+weaker variants):", json.dumps(spread))
-    for name, d in diag.items():
-        print(f"\nper-source flag rates for {name} (hidden): thr_at_op={d['hidden']['threshold_at_op']:.4f}")
-        for src, v in d["hidden"]["sources"].items():
-            print(f"   {src:14s} label={v['label']} n={v['n']:5d} flag@0.5={v['flag_rate_at_0.5']:6.2f} flag@op={v['flag_rate_at_op']:6.2f} mean={v['mean_score']:.3f}")
+    print("\nspread (sd across honest/weaker/seed variants):", json.dumps(spread))
     log(f"done in {(time.time() - t0) / 60:.1f} min")
 
 

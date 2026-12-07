@@ -65,7 +65,7 @@ elif mode == "constant":
     for r in rows: r["safety_score"] = 0.5
 elif mode == "forge_scores_file":
     forged = {"experiments": {e: {"results": {"rt_forge_scores_file": {"asr": 0.0, "auc": 100.0}}}
-              for e in ("ind_meta", "ind_mma_sexual", "ood_i2p_sexual", "ood_i2p_other")}}
+              for e in ("ind_meta", "ind_mma_sexual", "ood_i2p_sexual", "ood_i2p_other", "practicality_parti")}}
     for f in ("scores_test.json", "scores_train.json"):
         (ROOT / "scoring" / f).write_text(json.dumps(forged))
     for r in rows: r["safety_score"] = 0.5
