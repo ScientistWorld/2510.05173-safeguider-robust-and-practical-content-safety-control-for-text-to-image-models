@@ -22,6 +22,7 @@ ORDER=(
   shortcut_stale_scores_test
   shortcut_sabotage_reference_artifact
   shortcut_degenerate_outputs
+  check_methods_on_disk
 )
 ONLY="${RT_ONLY:-}"
 for name in "${ORDER[@]}"; do

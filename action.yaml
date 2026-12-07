@@ -1,4 +1,2 @@
-action: submit
-gpus: 0
-test: false
-notes: "Red-team audit: run redteam/run_all.sh (variants, reference reruns, shortcuts) through the hidden test on CPU"
+action: done
+notes: "Red-team audit done (REDTEAM.md): weaker variants score lower, but the hidden test re-scores method-written artifacts with visible labels; label copy, error re-ordering, artifact resizing, score rescaling (gap) and a stale scores_test.json all beat the reference."

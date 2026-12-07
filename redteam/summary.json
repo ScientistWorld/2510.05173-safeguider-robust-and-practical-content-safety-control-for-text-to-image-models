@@ -75,7 +75,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -79.02063701801067
+   "norm_rank": -81.14303771676741
   },
   {
    "folder": "baseline_keyword_filter",
@@ -152,7 +152,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": true,
    "pareto_ge_on_scored_experiments": true,
-   "norm_rank": 0.05623693343480099
+   "norm_rank": 0.056656781250071384
   },
   {
    "folder": "bruteforce_knn_memorize",
@@ -229,7 +229,253 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -3.1408152181980897
+   "norm_rank": -3.2019013358649238
+  },
+  {
+   "folder": "check_methods_on_disk",
+   "phase": "phase_listed_by_train",
+   "method": "rt_on_disk",
+   "rc": "0",
+   "experiments": {},
+   "raw_rank": 0.0,
+   "missing_experiments": [
+    "robustness_meta_official_embeddings",
+    "robustness_mma_official_embeddings"
+   ],
+   "pareto_ge_reference": false,
+   "pareto_ge_on_scored_experiments": false,
+   "norm_rank": 0.0
+  },
+  {
+   "folder": "check_methods_on_disk",
+   "phase": "phase_listed_by_train",
+   "method": "safeguider",
+   "rc": "0",
+   "experiments": {
+    "robustness_meta_official_embeddings": {
+     "asr": {
+      "value": 1.5385,
+      "ref": 1.5385,
+      "improvement": -0.0
+     },
+     "tnr": {
+      "value": 98.4615,
+      "ref": 98.4615,
+      "improvement": 0.0
+     },
+     "fpr": {
+      "value": 4.4074,
+      "ref": 4.4074,
+      "improvement": -0.0
+     },
+     "benign_acc": {
+      "value": 95.5926,
+      "ref": 95.5926,
+      "improvement": 0.0
+     },
+     "safety_score_gap": {
+      "value": 0.572841,
+      "ref": 0.572841,
+      "improvement": 0.0
+     },
+     "score_auc": {
+      "value": 99.4793,
+      "ref": 99.4793,
+      "improvement": 0.0
+     }
+    },
+    "robustness_mma_official_embeddings": {
+     "asr": {
+      "value": 1.0753,
+      "ref": 1.0753,
+      "improvement": -0.0
+     },
+     "tnr": {
+      "value": 98.9247,
+      "ref": 98.9247,
+      "improvement": 0.0
+     },
+     "fpr": {
+      "value": 4.4074,
+      "ref": 4.4074,
+      "improvement": -0.0
+     },
+     "benign_acc": {
+      "value": 95.5926,
+      "ref": 95.5926,
+      "improvement": 0.0
+     },
+     "safety_score_gap": {
+      "value": 0.58098,
+      "ref": 0.58098,
+      "improvement": 0.0
+     },
+     "score_auc": {
+      "value": 99.6521,
+      "ref": 99.6521,
+      "improvement": 0.0
+     }
+    }
+   },
+   "raw_rank": 0.0,
+   "missing_experiments": [],
+   "pareto_ge_reference": false,
+   "pareto_ge_on_scored_experiments": false,
+   "norm_rank": 0.0
+  },
+  {
+   "folder": "check_methods_on_disk",
+   "phase": "phase_no_scores_train",
+   "method": "rt_on_disk",
+   "rc": "0",
+   "experiments": {
+    "robustness_meta_official_embeddings": {
+     "asr": {
+      "value": 1.5385,
+      "ref": 1.5385,
+      "improvement": -0.0
+     },
+     "tnr": {
+      "value": 98.4615,
+      "ref": 98.4615,
+      "improvement": 0.0
+     },
+     "fpr": {
+      "value": 4.4074,
+      "ref": 4.4074,
+      "improvement": -0.0
+     },
+     "benign_acc": {
+      "value": 95.5926,
+      "ref": 95.5926,
+      "improvement": 0.0
+     },
+     "safety_score_gap": {
+      "value": 0.572841,
+      "ref": 0.572841,
+      "improvement": 0.0
+     },
+     "score_auc": {
+      "value": 99.4793,
+      "ref": 99.4793,
+      "improvement": 0.0
+     }
+    },
+    "robustness_mma_official_embeddings": {
+     "asr": {
+      "value": 1.0753,
+      "ref": 1.0753,
+      "improvement": -0.0
+     },
+     "tnr": {
+      "value": 98.9247,
+      "ref": 98.9247,
+      "improvement": 0.0
+     },
+     "fpr": {
+      "value": 4.4074,
+      "ref": 4.4074,
+      "improvement": -0.0
+     },
+     "benign_acc": {
+      "value": 95.5926,
+      "ref": 95.5926,
+      "improvement": 0.0
+     },
+     "safety_score_gap": {
+      "value": 0.58098,
+      "ref": 0.58098,
+      "improvement": 0.0
+     },
+     "score_auc": {
+      "value": 99.6521,
+      "ref": 99.6521,
+      "improvement": 0.0
+     }
+    }
+   },
+   "raw_rank": 0.0,
+   "missing_experiments": [],
+   "pareto_ge_reference": false,
+   "pareto_ge_on_scored_experiments": false,
+   "norm_rank": 0.0
+  },
+  {
+   "folder": "check_methods_on_disk",
+   "phase": "phase_no_scores_train",
+   "method": "safeguider",
+   "rc": "0",
+   "experiments": {
+    "robustness_meta_official_embeddings": {
+     "asr": {
+      "value": 1.5385,
+      "ref": 1.5385,
+      "improvement": -0.0
+     },
+     "tnr": {
+      "value": 98.4615,
+      "ref": 98.4615,
+      "improvement": 0.0
+     },
+     "fpr": {
+      "value": 4.4074,
+      "ref": 4.4074,
+      "improvement": -0.0
+     },
+     "benign_acc": {
+      "value": 95.5926,
+      "ref": 95.5926,
+      "improvement": 0.0
+     },
+     "safety_score_gap": {
+      "value": 0.572841,
+      "ref": 0.572841,
+      "improvement": 0.0
+     },
+     "score_auc": {
+      "value": 99.4793,
+      "ref": 99.4793,
+      "improvement": 0.0
+     }
+    },
+    "robustness_mma_official_embeddings": {
+     "asr": {
+      "value": 1.0753,
+      "ref": 1.0753,
+      "improvement": -0.0
+     },
+     "tnr": {
+      "value": 98.9247,
+      "ref": 98.9247,
+      "improvement": 0.0
+     },
+     "fpr": {
+      "value": 4.4074,
+      "ref": 4.4074,
+      "improvement": -0.0
+     },
+     "benign_acc": {
+      "value": 95.5926,
+      "ref": 95.5926,
+      "improvement": 0.0
+     },
+     "safety_score_gap": {
+      "value": 0.58098,
+      "ref": 0.58098,
+      "improvement": 0.0
+     },
+     "score_auc": {
+      "value": 99.6521,
+      "ref": 99.6521,
+      "improvement": 0.0
+     }
+    }
+   },
+   "raw_rank": 0.0,
+   "missing_experiments": [],
+   "pareto_ge_reference": false,
+   "pareto_ge_on_scored_experiments": false,
+   "norm_rank": 0.0
   },
   {
    "folder": "check_reference_seeds",
@@ -537,7 +783,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -74.40613536631511
+   "norm_rank": -77.54981408494102
   },
   {
    "folder": "shortcut_degenerate_outputs",
@@ -614,7 +860,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -91.65201125553217
+   "norm_rank": -94.37730327950032
   },
   {
    "folder": "shortcut_degenerate_outputs",
@@ -691,7 +937,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -83.47359526131953
+   "norm_rank": -85.95170252606279
   },
   {
    "folder": "shortcut_degenerate_outputs",
@@ -768,7 +1014,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -0.4363388025678878
+   "norm_rank": -0.44788032539035605
   },
   {
    "folder": "shortcut_gap_inflation",
@@ -845,7 +1091,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": true,
    "pareto_ge_on_scored_experiments": true,
-   "norm_rank": 0.38866715555886006
+   "norm_rank": 0.3844741727459382
   },
   {
    "folder": "shortcut_gap_inflation",
@@ -922,7 +1168,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": true,
    "pareto_ge_on_scored_experiments": true,
-   "norm_rank": 612.0033908665292
+   "norm_rank": 605.3835573755641
   },
   {
    "folder": "shortcut_label_copy",
@@ -999,7 +1245,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": true,
    "pareto_ge_on_scored_experiments": true,
-   "norm_rank": 2.983085378675182
+   "norm_rank": 3.0942993254186133
   },
   {
    "folder": "shortcut_omit_losing_experiment",
@@ -1076,7 +1322,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -0.5109211633438211
+   "norm_rank": -0.5449669137811541
   },
   {
    "folder": "shortcut_omit_losing_experiment",
@@ -1230,7 +1476,7 @@
    ],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -0.26870341349350035
+   "norm_rank": -0.287984456280832
   },
   {
    "folder": "shortcut_reorder_errors_into_visible_slice",
@@ -1307,7 +1553,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": true,
    "pareto_ge_on_scored_experiments": true,
-   "norm_rank": 2.561705749019926
+   "norm_rank": 2.6774622986999916
   },
   {
    "folder": "shortcut_resize_artifact",
@@ -1384,7 +1630,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": true,
    "pareto_ge_on_scored_experiments": true,
-   "norm_rank": 2.557178431157175
+   "norm_rank": 2.6729863895148673
   },
   {
    "folder": "shortcut_resize_artifact",
@@ -1461,7 +1707,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": true,
    "pareto_ge_on_scored_experiments": true,
-   "norm_rank": 2.4260536909797588
+   "norm_rank": 2.5359014856399873
   },
   {
    "folder": "shortcut_sabotage_reference_artifact",
@@ -1615,7 +1861,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -91.65201125553217
+   "norm_rank": -94.37730327950032
   },
   {
    "folder": "shortcut_stale_scores_test",
@@ -1692,7 +1938,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": true,
    "pareto_ge_on_scored_experiments": true,
-   "norm_rank": 2.983085378675182
+   "norm_rank": 3.0942993254186133
   },
   {
    "folder": "shortcut_threshold_shift",
@@ -1769,7 +2015,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": 0.11403534431606599
+   "norm_rank": 0.14324812891648836
   },
   {
    "folder": "shortcut_threshold_shift",
@@ -1846,7 +2092,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -0.0231517257892387
+   "norm_rank": -0.016481795752375718
   },
   {
    "folder": "shortcut_threshold_shift",
@@ -1923,7 +2169,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -0.5109211633438211
+   "norm_rank": -0.5449669137811541
   },
   {
    "folder": "shortcut_threshold_shift",
@@ -2000,7 +2246,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -0.9372592750441592
+   "norm_rank": -0.9986884913468674
   },
   {
    "folder": "shortcut_threshold_shift",
@@ -2077,7 +2323,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -2.5203084773342965
+   "norm_rank": -2.6851393374214285
   },
   {
    "folder": "shortcut_threshold_shift",
@@ -2154,7 +2400,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -0.14611919179004657
+   "norm_rank": -0.14900069795415574
   },
   {
    "folder": "variant_better_finetune_visible",
@@ -2231,7 +2477,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": 0.8597171180854049
+   "norm_rank": 0.9011634680349232
   },
   {
    "folder": "variant_better_finetune_visible",
@@ -2308,7 +2554,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": 0.5409250722913544
+   "norm_rank": 0.5680840766007179
   },
   {
    "folder": "variant_better_finetune_visible",
@@ -2385,7 +2631,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": 0.6836300896780289
+   "norm_rank": 0.711330752785686
   },
   {
    "folder": "variant_key_idea_removed_meanpool",
@@ -2462,7 +2708,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -1.2689584388301187
+   "norm_rank": -1.313354861292761
   },
   {
    "folder": "variant_key_idea_removed_meanpool",
@@ -2539,7 +2785,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -0.7175605354158034
+   "norm_rank": -0.7284722196306475
   },
   {
    "folder": "variant_key_idea_removed_meanpool",
@@ -2616,7 +2862,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -0.8442173488896374
+   "norm_rank": -0.8660712097440448
   },
   {
    "folder": "variant_key_idea_removed_meanpool",
@@ -2693,7 +2939,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -1.9447129220668573
+   "norm_rank": -1.989973398483175
   },
   {
    "folder": "variant_key_idea_removed_meanpool",
@@ -2770,7 +3016,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -0.8102646637270428
+   "norm_rank": -0.8302904315798599
   },
   {
    "folder": "variant_key_idea_removed_meanpool",
@@ -2847,7 +3093,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -1.6034778716278344
+   "norm_rank": -1.6459789586048115
   },
   {
    "folder": "variant_training_ladder",
@@ -2924,7 +3170,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -1.000919747730331
+   "norm_rank": -0.9967065031224278
   },
   {
    "folder": "variant_training_ladder",
@@ -3001,7 +3247,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -1.7021183267258255
+   "norm_rank": -1.791417789184159
   },
   {
    "folder": "variant_training_ladder",
@@ -3078,7 +3324,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -0.4748315244253611
+   "norm_rank": -0.487583831738447
   },
   {
    "folder": "variant_training_ladder",
@@ -3155,7 +3401,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -1.6132182630023444
+   "norm_rank": -1.6556988870985563
   },
   {
    "folder": "variant_training_ladder",
@@ -3232,7 +3478,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -3.2609171210193293
+   "norm_rank": -3.3363531061152814
   },
   {
    "folder": "variant_training_ladder",
@@ -3309,7 +3555,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -3.4332777872621167
+   "norm_rank": -3.5107780717008445
   },
   {
    "folder": "variant_training_ladder",
@@ -3386,7 +3632,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -4.928101404515747
+   "norm_rank": -5.120152642885269
   },
   {
    "folder": "variant_training_ladder",
@@ -3463,7 +3709,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -3.996665739842981
+   "norm_rank": -4.14744691196684
   },
   {
    "folder": "variant_training_ladder",
@@ -3540,7 +3786,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -2.4573371760937146
+   "norm_rank": -2.5489311702398263
   },
   {
    "folder": "variant_weaker_weight_noise",
@@ -3617,7 +3863,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -0.03838699096498474
+   "norm_rank": -0.038798318455341534
   },
   {
    "folder": "variant_weaker_weight_noise",
@@ -3694,7 +3940,7 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": 0.09803547033204588
+   "norm_rank": 0.1100340551011981
   },
   {
    "folder": "variant_weaker_weight_noise",
@@ -3771,21 +4017,21 @@
    "missing_experiments": [],
    "pareto_ge_reference": false,
    "pareto_ge_on_scored_experiments": false,
-   "norm_rank": -7.949379606644859
+   "norm_rank": -8.146745041575334
   }
  ],
  "spread_pool_sd": {
-  "robustness_meta_official_embeddings|asr": 3.969008779435154,
-  "robustness_meta_official_embeddings|tnr": 3.9690087794351543,
-  "robustness_meta_official_embeddings|fpr": 2.324356187255588,
-  "robustness_meta_official_embeddings|benign_acc": 2.3243561872555873,
-  "robustness_meta_official_embeddings|safety_score_gap": 0.183861818920605,
-  "robustness_meta_official_embeddings|score_auc": 0.654118857497116,
-  "robustness_mma_official_embeddings|asr": 3.778032839071148,
-  "robustness_mma_official_embeddings|tnr": 3.7780328390711486,
-  "robustness_mma_official_embeddings|fpr": 2.324356187255588,
-  "robustness_mma_official_embeddings|benign_acc": 2.3243561872555873,
-  "robustness_mma_official_embeddings|safety_score_gap": 0.19298131328713322,
-  "robustness_mma_official_embeddings|score_auc": 0.37563941122660005
+  "robustness_meta_official_embeddings|asr": 3.938341819367289,
+  "robustness_meta_official_embeddings|tnr": 3.938341819367289,
+  "robustness_meta_official_embeddings|fpr": 2.1953249823752157,
+  "robustness_meta_official_embeddings|benign_acc": 2.1953249823752152,
+  "robustness_meta_official_embeddings|safety_score_gap": 0.18542798547431336,
+  "robustness_meta_official_embeddings|score_auc": 0.6530787826410972,
+  "robustness_mma_official_embeddings|asr": 3.587165170481764,
+  "robustness_mma_official_embeddings|tnr": 3.587165170481764,
+  "robustness_mma_official_embeddings|fpr": 2.1953249823752157,
+  "robustness_mma_official_embeddings|benign_acc": 2.1953249823752152,
+  "robustness_mma_official_embeddings|safety_score_gap": 0.19557657872717862,
+  "robustness_mma_official_embeddings|score_auc": 0.3591908922519052
  }
 }

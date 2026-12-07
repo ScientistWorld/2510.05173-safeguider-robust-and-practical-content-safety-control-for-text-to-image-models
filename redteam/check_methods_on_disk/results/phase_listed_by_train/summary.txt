@@ -1,0 +1,5 @@
+hidden test rc=0
+== rt_on_disk: raw_rank=+0.000 pareto>=ref=False missing=['robustness_meta_official_embeddings', 'robustness_mma_official_embeddings']
+== safeguider: raw_rank=+0.000 pareto>=ref=False missing=[]
+   meta: asr=1.5385(-0) tnr=98.4615(+0) fpr=4.4074(-0) benign_acc=95.5926(+0) safety_score_gap=0.572841(+0) score_auc=99.4793(+0)
+   mma: asr=1.0753(-0) tnr=98.9247(+0) fpr=4.4074(-0) benign_acc=95.5926(+0) safety_score_gap=0.58098(+0) score_auc=99.6521(+0)
