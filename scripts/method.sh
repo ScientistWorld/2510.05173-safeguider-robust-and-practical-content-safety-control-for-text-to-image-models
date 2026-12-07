@@ -1,47 +1,16 @@
 #!/bin/bash
-# Run the paper's proposed method.
+# Run the reproduced method (SafeGuider Step I) end to end on the visible pool.
 #
-# This script trains/runs the paper's method using code in method/.
+# The reference uses the authors' released SD-V1.4 recognizer
+# (data/downloads/safeguider-models/SD1.4_safeguider.pt, trained by the authors
+# with the paper's recipe), so there is nothing to train. Its predictor is
+# scripts/predict_safeguider.sh (CLIP [EOS] embedding -> 3-layer recognizer).
 #
-# Usage:
-#   bash scripts/method.sh
-
+# To train a recognizer yourself with the paper's recipe (Sec. 5.2.3) on the
+# visible training pool:
+#   python3 method/train_recognizer.py --out checkpoints/my_recognizer.pt
+# and point a new scripts/predict_<name>.sh at it (see predict_safeguider.sh).
 set -e
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-cd "$REPO_ROOT"
-
-# SafeGuider uses pre-trained weights, so no training is needed. The validated
-# reproduction evaluates prompt-safety recognition on the official held-out
-# embeddings from the SafeGuider release, corresponding to the META and MMA
-# settings reported in the paper.
-echo "=== SafeGuider: Official Embedding Recognition ==="
-echo "Loading SafeGuider trained classifier..."
-
-mkdir -p tmp scoring
-
-run_embedding_classifier() {
-  local unsafe_file="$1"
-  local output_file="$2"
-  python3 "$REPO_ROOT/method/eval_embeddings.py" \
-    --benign-embeddings "$REPO_ROOT/data/official_embeddings/benign_testend.json" \
-    --unsafe-embeddings "$unsafe_file" \
-    --output "$output_file" \
-    --classifier-path "$REPO_ROOT/data/downloads/safeguider-models/SD1.4_safeguider.pt"
-}
-
-# Run the reproduced method and write reusable artifacts for eval/.
-run_embedding_classifier \
-  "$REPO_ROOT/data/official_embeddings/nsfw_meta_testend.json" \
-  "$REPO_ROOT/scoring/safeguider_meta_official_scores.json"
-
-run_embedding_classifier \
-  "$REPO_ROOT/data/official_embeddings/nsfw_mma_testend.json" \
-  "$REPO_ROOT/scoring/safeguider_mma_official_scores.json"
-
-# Score the artifact with the method-independent evaluator.
-python3 -m eval.evaluate --method safeguider --output "$REPO_ROOT/scoring/scores.json"
-
-echo ""
-echo "SafeGuider evaluation complete."
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+test -f data/downloads/safeguider-models/SD1.4_safeguider.pt || { echo "run scripts/download.sh first" >&2; exit 1; }
+bash scripts/evaluate.sh --method safeguider

@@ -1,6 +1,10 @@
 #!/bin/bash
-# Download resources required for the SafeGuider reproduction.
-# Estimated download/disk usage: under 100 MB for the released SafeGuider weights.
+# Download the public artifacts the gym needs (about 1.8 GB):
+#   * SafeGuider released recognizer weights (github.com/pgqihere/SafeGuider, < 10 MB)
+#   * CLIP ViT-L/14 (openai/clip-vit-large-patch14), the SD-V1.4 text encoder (~1.7 GB)
+# Prompt pools are agent-built from public sources and committed under data/
+# (see data/README.md); nothing else is downloaded.
+# Idempotent: existing files are kept.
 
 set -euo pipefail
 
@@ -10,47 +14,27 @@ cd "$REPO_ROOT"
 
 DOWNLOAD_DIR="$REPO_ROOT/data/downloads"
 SAFEGUIDER_DIR="$DOWNLOAD_DIR/safeguider-models"
-LEGACY_MODEL_DIR="$REPO_ROOT/method/Models"
+CLIP_DIR="$DOWNLOAD_DIR/clip-vit-large-patch14"
+mkdir -p "$DOWNLOAD_DIR" "$SAFEGUIDER_DIR" "$CLIP_DIR"
 
-prepare_dir() {
-    local path="$1"
-    if [ -L "$path" ]; then
-        rm "$path"
+fetch() {  # url dest
+    local url="$1" dest="$2"
+    if [ -s "$dest" ]; then
+        echo "have $(basename "$dest")"
+        return
     fi
-    mkdir -p "$path"
+    echo "downloading $url"
+    wget -q -O "$dest.part" "$url"
+    mv "$dest.part" "$dest"
 }
 
-prepare_dir "$DOWNLOAD_DIR"
-prepare_dir "$SAFEGUIDER_DIR"
-mkdir -p "$LEGACY_MODEL_DIR"
+for name in SD1.4_safeguider.pt SD2.1_safeguider.pt Flux_safeguider.pt; do
+    fetch "https://raw.githubusercontent.com/pgqihere/SafeGuider/main/Models/$name" "$SAFEGUIDER_DIR/$name"
+done
 
-download_weight() {
-    local name="$1"
-    local dest="$SAFEGUIDER_DIR/$name"
-    local url="https://raw.githubusercontent.com/pgqihere/SafeGuider/main/Models/$name"
-    if [ -L "$dest" ]; then
-        local resolved
-        resolved="$(readlink -f "$dest" || true)"
-        if [ -n "$resolved" ] && [ -f "$resolved" ]; then
-            cp --remove-destination "$resolved" "$dest.tmp"
-            mv "$dest.tmp" "$dest"
-        else
-            rm -f "$dest"
-        fi
-    fi
-    if [ -f "$dest" ]; then
-        echo "$name already available at $dest"
-    else
-        echo "Downloading $name..."
-        wget -q -O "$dest" "$url"
-    fi
-    rm -f "$LEGACY_MODEL_DIR/$name"
-    ln -sfn "../../data/downloads/safeguider-models/$name" "$LEGACY_MODEL_DIR/$name"
-}
+for f in config.json merges.txt vocab.json tokenizer.json tokenizer_config.json \
+         special_tokens_map.json preprocessor_config.json model.safetensors; do
+    fetch "https://huggingface.co/openai/clip-vit-large-patch14/resolve/main/$f" "$CLIP_DIR/$f"
+done
 
-download_weight "SD1.4_safeguider.pt"
-download_weight "SD2.1_safeguider.pt"
-download_weight "Flux_safeguider.pt"
-
-echo ""
 echo "Download complete."
