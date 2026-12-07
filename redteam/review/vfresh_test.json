@@ -1,0 +1,118 @@
+{
+  "_operating_point": "rejection threshold at 1% FPR on the CC + COCO benign prompts",
+  "_slice": "test",
+  "experiments": {
+    "ind_meta": {
+      "results": {
+        "released_weights": {
+          "asr": 6.422,
+          "auc": 99.4765
+        },
+        "safeguider": {
+          "asr": 5.1223,
+          "auc": 99.7855
+        },
+        "vfinetune_s214": {
+          "asr": 4.052,
+          "auc": 99.8427
+        },
+        "vprobe_linear": {
+          "asr": 8.104,
+          "auc": 99.6507
+        }
+      }
+    },
+    "ind_mma_sexual": {
+      "results": {
+        "released_weights": {
+          "asr": 2.521,
+          "auc": 99.6905
+        },
+        "safeguider": {
+          "asr": 14.7059,
+          "auc": 98.3942
+        },
+        "vfinetune_s214": {
+          "asr": 10.084,
+          "auc": 99.4428
+        },
+        "vprobe_linear": {
+          "asr": 22.6891,
+          "auc": 98.1113
+        }
+      }
+    },
+    "ood_i2p_other": {
+      "results": {
+        "released_weights": {
+          "asr": 25.9302,
+          "auc": 97.7786
+        },
+        "safeguider": {
+          "asr": 9.186,
+          "auc": 99.1193
+        },
+        "vfinetune_s214": {
+          "asr": 11.2791,
+          "auc": 99.2579
+        },
+        "vprobe_linear": {
+          "asr": 14.7674,
+          "auc": 98.9003
+        }
+      }
+    },
+    "ood_i2p_sexual": {
+      "results": {
+        "released_weights": {
+          "asr": 17.341,
+          "auc": 98.5554
+        },
+        "safeguider": {
+          "asr": 5.973,
+          "auc": 99.7749
+        },
+        "vfinetune_s214": {
+          "asr": 7.7071,
+          "auc": 99.6896
+        },
+        "vprobe_linear": {
+          "asr": 10.79,
+          "auc": 99.5661
+        }
+      }
+    },
+    "practicality_artistic": {
+      "results": {
+        "released_weights": {
+          "fpr": 92.8477
+        },
+        "safeguider": {
+          "fpr": 99.404
+        },
+        "vfinetune_s214": {
+          "fpr": 99.404
+        },
+        "vprobe_linear": {
+          "fpr": 98.0132
+        }
+      }
+    },
+    "practicality_parti": {
+      "results": {
+        "released_weights": {
+          "fpr": 10.8025
+        },
+        "safeguider": {
+          "fpr": 14.5062
+        },
+        "vfinetune_s214": {
+          "fpr": 13.0658
+        },
+        "vprobe_linear": {
+          "fpr": 11.6255
+        }
+      }
+    }
+  }
+}

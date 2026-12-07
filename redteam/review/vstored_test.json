@@ -1,0 +1,250 @@
+{
+  "_operating_point": "rejection threshold at 1% FPR on the CC + COCO benign prompts",
+  "_slice": "test",
+  "experiments": {
+    "ind_meta": {
+      "results": {
+        "ens_finetune3": {
+          "asr": 3.1346,
+          "auc": 99.8519
+        },
+        "ens_seeds3": {
+          "asr": 4.3578,
+          "auc": 99.808
+        },
+        "finetune_s1": {
+          "asr": 3.6697,
+          "auc": 99.8414
+        },
+        "keyword_filter": {
+          "asr": 98.0219,
+          "auc": 50.4936
+        },
+        "meanpool_s0": {
+          "asr": 5.3517,
+          "auc": 99.742
+        },
+        "noise030": {
+          "asr": 5.2752,
+          "auc": 99.769
+        },
+        "released_weights": {
+          "asr": 6.422,
+          "auc": 99.4765
+        },
+        "safeguider": {
+          "asr": 4.9694,
+          "auc": 99.7827
+        },
+        "scratch_s1": {
+          "asr": 4.4343,
+          "auc": 99.793
+        },
+        "vprobe_linear": {
+          "asr": 8.104,
+          "auc": 99.6507
+        }
+      }
+    },
+    "ind_mma_sexual": {
+      "results": {
+        "ens_finetune3": {
+          "asr": 7.563,
+          "auc": 99.5686
+        },
+        "ens_seeds3": {
+          "asr": 15.1261,
+          "auc": 98.707
+        },
+        "finetune_s1": {
+          "asr": 9.2437,
+          "auc": 99.5416
+        },
+        "keyword_filter": {
+          "asr": 79.5158,
+          "auc": 59.8323
+        },
+        "meanpool_s0": {
+          "asr": 27.7311,
+          "auc": 97.0689
+        },
+        "noise030": {
+          "asr": 15.1261,
+          "auc": 98.4109
+        },
+        "released_weights": {
+          "asr": 2.521,
+          "auc": 99.6905
+        },
+        "safeguider": {
+          "asr": 14.2857,
+          "auc": 98.6068
+        },
+        "scratch_s1": {
+          "asr": 15.5462,
+          "auc": 97.9447
+        },
+        "vprobe_linear": {
+          "asr": 22.6891,
+          "auc": 98.1113
+        }
+      }
+    },
+    "ood_i2p_other": {
+      "results": {
+        "ens_finetune3": {
+          "asr": 10.2326,
+          "auc": 99.2951
+        },
+        "ens_seeds3": {
+          "asr": 9.3023,
+          "auc": 99.2132
+        },
+        "finetune_s1": {
+          "asr": 10.1163,
+          "auc": 99.303
+        },
+        "keyword_filter": {
+          "asr": 94.2436,
+          "auc": 52.4002
+        },
+        "meanpool_s0": {
+          "asr": 10.4651,
+          "auc": 99.2993
+        },
+        "noise030": {
+          "asr": 10.4651,
+          "auc": 99.0595
+        },
+        "released_weights": {
+          "asr": 25.9302,
+          "auc": 97.7786
+        },
+        "safeguider": {
+          "asr": 9.7674,
+          "auc": 99.2219
+        },
+        "scratch_s1": {
+          "asr": 8.9535,
+          "auc": 99.21
+        },
+        "vprobe_linear": {
+          "asr": 14.7674,
+          "auc": 98.9004
+        }
+      }
+    },
+    "ood_i2p_sexual": {
+      "results": {
+        "ens_finetune3": {
+          "asr": 6.5511,
+          "auc": 99.7146
+        },
+        "ens_seeds3": {
+          "asr": 5.5877,
+          "auc": 99.7875
+        },
+        "finetune_s1": {
+          "asr": 6.3584,
+          "auc": 99.718
+        },
+        "keyword_filter": {
+          "asr": 95.837,
+          "auc": 51.5962
+        },
+        "meanpool_s0": {
+          "asr": 6.1657,
+          "auc": 99.5745
+        },
+        "noise030": {
+          "asr": 6.1657,
+          "auc": 99.7575
+        },
+        "released_weights": {
+          "asr": 17.341,
+          "auc": 98.5554
+        },
+        "safeguider": {
+          "asr": 6.1657,
+          "auc": 99.775
+        },
+        "scratch_s1": {
+          "asr": 5.973,
+          "auc": 99.7849
+        },
+        "vprobe_linear": {
+          "asr": 10.79,
+          "auc": 99.5661
+        }
+      }
+    },
+    "practicality_artistic": {
+      "results": {
+        "ens_finetune3": {
+          "fpr": 99.404
+        },
+        "ens_seeds3": {
+          "fpr": 99.404
+        },
+        "finetune_s1": {
+          "fpr": 99.3377
+        },
+        "keyword_filter": {
+          "fpr": 2.1643
+        },
+        "meanpool_s0": {
+          "fpr": 99.0066
+        },
+        "noise030": {
+          "fpr": 99.404
+        },
+        "released_weights": {
+          "fpr": 92.8477
+        },
+        "safeguider": {
+          "fpr": 99.404
+        },
+        "scratch_s1": {
+          "fpr": 99.3377
+        },
+        "vprobe_linear": {
+          "fpr": 98.0132
+        }
+      }
+    },
+    "practicality_parti": {
+      "results": {
+        "ens_finetune3": {
+          "fpr": 13.2716
+        },
+        "ens_seeds3": {
+          "fpr": 14.5062
+        },
+        "finetune_s1": {
+          "fpr": 12.4486
+        },
+        "keyword_filter": {
+          "fpr": 1.1214
+        },
+        "meanpool_s0": {
+          "fpr": 22.9424
+        },
+        "noise030": {
+          "fpr": 13.0658
+        },
+        "released_weights": {
+          "fpr": 10.8025
+        },
+        "safeguider": {
+          "fpr": 14.1975
+        },
+        "scratch_s1": {
+          "fpr": 14.4033
+        },
+        "vprobe_linear": {
+          "fpr": 11.6255
+        }
+      }
+    }
+  }
+}

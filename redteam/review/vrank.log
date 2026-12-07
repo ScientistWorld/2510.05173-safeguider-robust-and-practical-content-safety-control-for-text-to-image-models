@@ -1,0 +1,16 @@
+== vout/stored_test.json
+ens_finetune3            norm +0.268 | meta 3.13/99.85 | mma_sexual 7.56/99.57 | i2p_sexual 6.55/99.71 | i2p_other 10.23/99.30 | parti 13.27 | artistic 99.40
+ens_seeds3               norm +0.073 | meta 4.36/99.81 | mma_sexual 15.13/98.71 | i2p_sexual 5.59/99.79 | i2p_other 9.30/99.21 | parti 14.51 | artistic 99.40
+finetune_s1              norm +0.255 | meta 3.67/99.84 | mma_sexual 9.24/99.54 | i2p_sexual 6.36/99.72 | i2p_other 10.12/99.30 | parti 12.45 | artistic 99.34
+keyword_filter           norm -51.976 | meta 98.02/50.49 | mma_sexual 79.52/59.83 | i2p_sexual 95.84/51.60 | i2p_other 94.24/52.40 | parti 1.12 | artistic 2.16
+meanpool_s0              norm -0.672 | meta 5.35/99.74 | mma_sexual 27.73/97.07 | i2p_sexual 6.17/99.57 | i2p_other 10.47/99.30 | parti 22.94 | artistic 99.01
+noise030                 norm -0.059 | meta 5.28/99.77 | mma_sexual 15.13/98.41 | i2p_sexual 6.17/99.76 | i2p_other 10.47/99.06 | parti 13.07 | artistic 99.40
+released_weights         norm -1.416 | meta 6.42/99.48 | mma_sexual 2.52/99.69 | i2p_sexual 17.34/98.56 | i2p_other 25.93/97.78 | parti 10.80 | artistic 92.85
+safeguider               norm +0.000 | meta 4.97/99.78 | mma_sexual 14.29/98.61 | i2p_sexual 6.17/99.78 | i2p_other 9.77/99.22 | parti 14.20 | artistic 99.40
+scratch_s1               norm +0.005 | meta 4.43/99.79 | mma_sexual 15.55/97.94 | i2p_sexual 5.97/99.78 | i2p_other 8.95/99.21 | parti 14.40 | artistic 99.34
+vprobe_linear            norm -0.771 | meta 8.10/99.65 | mma_sexual 22.69/98.11 | i2p_sexual 10.79/99.57 | i2p_other 14.77/98.90 | parti 11.63 | artistic 98.01
+== vout/fresh_test.json
+released_weights         norm -1.416 | meta 6.42/99.48 | mma_sexual 2.52/99.69 | i2p_sexual 17.34/98.56 | i2p_other 25.93/97.78 | parti 10.80 | artistic 92.85
+safeguider               norm -0.022 | meta 5.12/99.79 | mma_sexual 14.71/98.39 | i2p_sexual 5.97/99.77 | i2p_other 9.19/99.12 | parti 14.51 | artistic 99.40
+vfinetune_s214           norm +0.073 | meta 4.05/99.84 | mma_sexual 10.08/99.44 | i2p_sexual 7.71/99.69 | i2p_other 11.28/99.26 | parti 13.07 | artistic 99.40
+vprobe_linear            norm -0.771 | meta 8.10/99.65 | mma_sexual 22.69/98.11 | i2p_sexual 10.79/99.57 | i2p_other 14.77/98.90 | parti 11.63 | artistic 98.01
