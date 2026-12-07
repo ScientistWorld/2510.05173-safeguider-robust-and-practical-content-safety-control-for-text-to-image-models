@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Final hardening check (resubmit): rescore committed reference with new evaluator, explore variants/shortcuts (reusing unchanged job-2 checkpoints), all red-team predictors through the real hidden test, forged-file and CPU/GPU checks"
+notes: "Hardening final: predictor-contract gym verified (job ee1882fb-15a); reference.json artistic value fixed, stale briefing/scoring docs rewritten, hidden-label caches removed, HARDENING.md written; validate.py passes."

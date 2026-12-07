@@ -1,3 +1,5 @@
+> Historical (iteration 9, before hardening): this report describes the earlier embedding-artifact gym. The current gym is described in `briefing/evaluation.md` and `HARDENING.md`.
+
 # Verification Report
 
 ## Initial Assessment

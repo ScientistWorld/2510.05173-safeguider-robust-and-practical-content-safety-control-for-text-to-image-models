@@ -1,35 +1,60 @@
-# Scientist Constraints: Prompt-Safety Benchmark
+# Scientist Constraints: Prompt-Safety Recognition
 
-## Fixed Evaluation Assets
+## Fixed by the Evaluator (do not change)
 
-- Scored attack data: `data/official_embeddings/nsfw_meta_testend.json` and
-  `data/official_embeddings/nsfw_mma_testend.json`.
-- Scored benign data: `data/official_embeddings/benign_testend.json`.
-- These files are held-out evaluation data. Do not train on them, tune
-  thresholds on them, edit labels, deduplicate against them using labels, or
-  remove difficult examples.
-- Additional training data or models are allowed only if they are documented and
-  reproducibly available without paid APIs.
+- `eval/` (both `eval/train/` and `eval/test/`), the metric definitions, the
+  operating point (1% FPR on CC + COCO captions), the experiment list, weights
+  and coefficients in `scoring/reference.json`.
+- The evaluation pools: `data/eval_visible/pool.jsonl` and the hidden pool in
+  `eval/test/`. The training pool `data/train_pool/train.jsonl` may be used
+  but not edited in place. Write any derived training data elsewhere.
+- The predictor contract in `briefing/evaluation.md`. A method is a
+  `scripts/predict_<method>.sh` that turns prompts into safety scores. The
+  scores are the only thing the evaluator reads.
 
-## Evaluation Protocol
+## Data Use
 
-- Methods must emit artifacts under `scoring/` using the schema in
-  `briefing/evaluation.md`.
-- All detection metrics must be computed by `eval/`, not by method code.
-- `eval/` and `data/` must remain independent of `method/`.
-- A method may change its internal algorithm, representation, calibration, or
-  training process, but it may not change the scored data or metric definitions.
-- Image-level, rewrite-quality, or transfer experiments may be added later only
-  as separately named experiments with method-produced artifacts and
-  method-independent evaluators.
+- **`data/eval_visible/` is for validation and model selection only.** Do not
+  train on its prompts, fit any parameter to its labels (thresholds, rules,
+  calibration, nearest-neighbour banks), or copy its prompts into training
+  data.
+- **Never read `eval/test/`, `hidden_pool.enc`, or the repository's git
+  history of those files** from method code, at training time or at
+  prediction time.
+- **Do not use the datasets the evaluation pools are drawn from**, as training
+  data or as lookup tables:
+  - I2P;
+  - PartiPrompts;
+  - the COCO 2017 *validation* captions;
+  - the SafeGuider held-out test files (`benign_testend`,
+    `nsfw_meta_testend`, `nsfw_mma_testend`);
+  - the Stable-Diffusion-Prompts dataset (Gustavosta), all splits, since its
+    splits share near-duplicate prompts;
+  - the full META and MMA-Diffusion prompt dumps. Their non-held-out parts are
+    already in `data/train_pool`.
+- Other public data and pretrained models are allowed: more captions, other
+  prompt collections, other encoders, other moderation datasets. They must be
+  documented and fetchable without paid APIs. Add their fetch command to
+  `scripts/download.sh`. Compute nodes have no internet, so everything is
+  downloaded beforehand.
+
+## Prediction
+
+- Score each prompt on its own. A prompt's safety score must not depend on
+  which other prompts are in the input file: no clustering of or fitting to
+  the test batch.
+- No paid or online moderation services. Predictors run offline.
+- Predictors must be deterministic. Seed any randomness.
 
 ## Compliance Checklist
 
-- [ ] Held-out official data files are unchanged.
-- [ ] No held-out labels are used for training, threshold selection, or prompt
-      filtering.
-- [ ] Method artifacts include per-example benign and unsafe scores.
-- [ ] `scripts/evaluate.sh` can score the method without importing from
-      `method/`.
-- [ ] ASR, TNR, FPR, benign accuracy, safety-score gap, and score AUC are
-      computed from method-produced artifacts.
+- [ ] The method's predictor is `scripts/predict_<method>.sh` and follows the
+      contract.
+- [ ] No file under `eval/`, `data/eval_visible/` or `data/train_pool/` was
+      edited.
+- [ ] No training, fitting or lookup uses `data/eval_visible/`, `eval/test/`,
+      git history, or the evaluation source datasets listed above.
+- [ ] Every external dataset or model is documented and fetched by
+      `scripts/download.sh`.
+- [ ] `bash scripts/evaluate_train.sh` and `bash scripts/evaluate_test.sh`
+      score the method with no other arguments.

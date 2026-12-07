@@ -44,5 +44,10 @@
 - Removed unvalidated prompt-rewriting metrics from method-agnostic docs and
   standard evaluators so from-scratch agents see only the reproduced benchmark.
 
+### [2026-12-07] - core_claim_plus (hardening, final)
+- Gym rebuilt around a predictor contract: each method's `scripts/predict_<method>.sh` is run on a hidden prompt pool (`eval/test/`), metrics recomputed from raw per-prompt scores at an evaluator-fixed operating point (1% FPR on CC + COCO captions).
+- Reference is the paper's Step I recipe trained in-gym on a public training pool (deterministic). Hidden test: ASR 4.97 (META), 14.29 (MMA), 6.17 (I2P-sexual), 9.77 (I2P-other); Parti FPR 14.20; artistic FPR 99.40. Keyword baseline lets 79-98% of attacks through.
+- Better variants (fine-tuned from released weights) rank above the reference beyond noise; weaker variants rank below; red-team shortcuts closed except those listed in `HARDENING.md`.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

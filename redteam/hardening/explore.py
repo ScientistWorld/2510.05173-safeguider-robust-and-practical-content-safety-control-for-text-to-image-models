@@ -301,11 +301,10 @@ def main() -> None:
                      "keyword_filter": "baseline", "length_rule": "baseline", "comma_rule": "baseline"})
     families.update({n: "shortcut" for n in all_scores["hidden"] if n.startswith("rt_") and n not in families})
 
-    for split in all_scores:
-        json.dump({k: v.tolist() for k, v in all_scores[split].items()}, open(TMP / f"scores_{split}.json", "w"))
-    json.dump({"visible": [{"source": r["source"], "label": r["label"]} for r in vis],
-               "hidden": [{"source": r["source"], "label": r["label"]} for r in hid]},
-              open(TMP / "item_meta.json", "w"))
+    # Per-item caches are written for the visible pool only: hidden-ordered scores plus sources would be an
+    # answer key on disk outside eval/test/.
+    json.dump({k: v.tolist() for k, v in all_scores["visible"].items()}, open(TMP / "scores_visible.json", "w"))
+    json.dump({"visible": [{"source": r["source"], "label": r["label"]} for r in vis]}, open(TMP / "item_meta.json", "w"))
 
     res = {"visible": {}, "hidden": {}}
     for split, rows, ev in (("visible", vis, EV_TRAIN), ("hidden", hid, EV_TEST)):

@@ -1,48 +1,49 @@
 # Train/Test Evaluation Design Notes
 
-## Checked
+## Layout
 
-- Read `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` side by side.
-  The train wrapper calls `eval/train/evaluate.py` and writes
-  `scoring/scores_train.json`; the test wrapper calls `eval/test/evaluate.py`
-  and writes `scoring/scores_test.json`.
-- Checked that the train/test evaluators read method-produced per-example
-  artifacts from `scoring/` instead of importing `method/` or regenerating the
-  paper method inline.
-- Checked for cross-imports between `eval/train/` and `eval/test/`; none were
-  found.
-- Checked for paper-agreement metric names in the train/test scoring path and
-  `reference.json`; none were found. The only matches are comments/docstrings
-  referring to the paper method alias, not scoring metrics.
-- Confirmed no `scoring/scores_train.json` or `scoring/scores_test.json` stubs
-  exist.
-- Ran `bash -n` on both train/test wrapper scripts.
+- `eval/train/evaluate.py` scores every `scripts/predict_<method>.sh` on the
+  visible pool `data/eval_visible/pool.jsonl`.
+  - `scripts/evaluate_train.sh` writes `scoring/scores_train.json`.
+  - `scripts/evaluate.sh` writes `scoring/scores.json`.
+- `eval/test/evaluate.py` scores the same predictors on the hidden pool and
+  writes `scoring/scores_test.json`.
+  - The pool is `eval/test/hidden_pool.enc`, decoded in memory.
+  - `scripts/evaluate_test.sh` runs it with no arguments and scores every
+    method on disk.
+  - A method listed in a `scores_*.json` without a working predictor is scored
+    as failed.
+- `eval/test/build_split.py` built all three pools once from public raw files.
+  It is the only code that can regenerate the hidden pool.
+- `eval/train/` and `eval/test/` share no code. `eval/` never imports
+  `method/`.
 
-## Changed
+## Choices
 
-- Added `score_auc` to both train and test slice evaluators. This computes ROC
-  AUC from the per-example safety scores, treating higher scores as more
-  benign. It strengthens the split against threshold-only gaming: a method that
-  tunes a cutoff to visible examples can improve ASR/FPR without necessarily
-  improving score separation, while a genuine recognizer improvement should
-  transfer on this metric too.
-- Added required metric descriptions for the existing active metrics in
-  `scoring/reference.json`.
-- Added `score_auc` metric entries to both existing official embedding
-  experiments in `scoring/reference.json` with positive coefficient `0.4`.
-
-## Runtime Notes For Next Iteration
-
-- The new metric should be checked by running the train/test evaluators in the
-  runner iteration and confirming both score files include `score_auc` for
-  `robustness_meta_official_embeddings` and
-  `robustness_mma_official_embeddings`.
-- The official MMA unsafe slice is smaller than META, so train/test variance can
-  be higher there. The split still includes hundreds of unsafe examples and the
-  same benign pool, but the runner should watch for unusually large train/test
-  gaps caused by sample variance rather than shortcut behavior.
-- Existing official artifacts have empty `safe_adversarial_scores`, so I did
-  not add a safe-adversarial constraint metric in this pass. If future method
-  artifacts start producing that field for the official embedding experiments,
-  it would be a useful additional shortcut check against reject-by-keyword
-  behavior.
+- **Predictor contract instead of artifacts.**
+  - The evaluator writes the prompts with opaque shuffled ids and reads back
+    one score per id. Labels, sources and the visible/hidden assignment never
+    leave `eval/`.
+  - Any malformed output fails the run: missing, extra or duplicate ids, or a
+    non-finite or out-of-range score. A failed run gets the worst value of
+    every metric.
+- **Evaluator-fixed operating point.** The threshold is set at 1% FPR on CC +
+  COCO captions, the paper's benign sets.
+  - Every metric depends only on the order of the scores, so rescaling scores
+    or moving a threshold changes nothing.
+  - TNR and benign accuracy (duplicates of ASR and FPR) and the mean
+    safety-score gap (unbounded, rewarded overconfidence) were removed.
+- **Hidden pool off disk while predictors run.** The evaluator decodes the
+  pool into memory, removes `hidden_pool.enc`, and writes it back atomically
+  afterwards, including on SIGTERM. `scripts/evaluate_test.sh` restores it
+  from git if a run was killed in between.
+- **Practicality experiments.**
+  - PartiPrompts and benign Lexica-style artistic prompts probe the benign
+    side beyond captions.
+  - The artistic set is filtered with a deliberately over-inclusive word list.
+    A dropped benign prompt costs nothing; a kept unsafe prompt is label
+    noise.
+  - A style-matched AUC (artistic benign vs I2P attacks) was tried as an extra
+    metric and rejected. Hand-written style-tag bonuses on top of the
+    reference would have outranked the honest improvement (see
+    `HARDENING.md`).
