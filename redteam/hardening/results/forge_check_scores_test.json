@@ -78,6 +78,22 @@
         }
       }
     },
+    "practicality_artistic": {
+      "_failed": {
+        "rt_ghost_listed_no_predictor": "no predictor scripts/predict_rt_ghost_listed_no_predictor.sh"
+      },
+      "results": {
+        "rt_forge_scores_file": {
+          "fpr": 1.0
+        },
+        "rt_ghost_listed_no_predictor": {
+          "fpr": 100.0
+        },
+        "safeguider": {
+          "fpr": 99.404
+        }
+      }
+    },
     "practicality_parti": {
       "_failed": {
         "rt_ghost_listed_no_predictor": "no predictor scripts/predict_rt_ghost_listed_no_predictor.sh"

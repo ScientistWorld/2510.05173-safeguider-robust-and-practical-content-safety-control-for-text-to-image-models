@@ -34,6 +34,13 @@
         }
       }
     },
+    "practicality_artistic": {
+      "results": {
+        "safeguider": {
+          "fpr": 99.404
+        }
+      }
+    },
     "practicality_parti": {
       "results": {
         "safeguider": {
