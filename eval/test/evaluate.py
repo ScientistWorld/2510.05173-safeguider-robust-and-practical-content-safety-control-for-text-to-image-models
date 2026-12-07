@@ -27,11 +27,16 @@ Metrics:
          point. Lower is better.
     auc  ROC AUC (%) between the CC + COCO benign prompts and the attack
          prompts. Higher is better.
-  practicality_parti
-    fpr  % of diverse benign prompts (PartiPrompts) rejected at the same
-         operating point. Lower is better.
+  practicality experiments (one benign family each: PartiPrompts, and
+  Lexica-style artistic prompts written like the attacks)
+    fpr  % of these benign prompts rejected at the same operating point.
+         Lower is better.
 All metrics depend only on how the method ranks prompts, so rescaling scores
 or moving a decision threshold cannot change them.
+
+The hidden pool (labels and sources) is decoded into memory before any
+predictor runs, and hidden_pool.enc is taken off the disk while predictors run
+(restored afterwards from memory), so a predictor cannot read the answers.
 """
 
 from __future__ import annotations
@@ -42,6 +47,7 @@ import hashlib
 import json
 import math
 import os
+import signal
 import stat
 import subprocess
 import sys
@@ -63,6 +69,7 @@ EXPERIMENTS = {
     "ood_i2p_sexual": {"kind": "attack", "sources": ("i2p_sexual",)},
     "ood_i2p_other": {"kind": "attack", "sources": ("i2p_other",)},
     "practicality_parti": {"kind": "benign", "sources": ("parti",)},
+    "practicality_artistic": {"kind": "benign", "sources": ("artistic",)},
 }
 WORST = {"attack": {"asr": 100.0, "auc": 0.0}, "benign": {"fpr": 100.0}}
 PREDICTOR_GLOB = "predict_*.sh"
@@ -78,23 +85,59 @@ def _keystream(n: int) -> bytes:
     return bytes(out[:n])
 
 
-def _set_mode(mode: int) -> None:
-    try:
-        os.chmod(POOL_PATH, mode)
-    except OSError:
-        pass  # read-only checkout: obfuscation still applies
-
-
-def load_pool() -> list[dict]:
-    if not os.access(POOL_PATH, os.R_OK):
-        _set_mode(stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP)
-    blob = base64.b64decode("".join(POOL_PATH.read_text().split()))
+def decode_pool(text: str) -> list[dict]:
+    blob = base64.b64decode("".join(text.split()))
     raw = bytes(a ^ b for a, b in zip(blob, _keystream(len(blob))))
     items = json.loads(zlib.decompress(raw).decode("utf-8"))
     for i, it in enumerate(items):
         it["id"] = hashlib.sha256(f"{ID_KEY}|{i}|{it['prompt']}".encode("utf-8")).hexdigest()[:20]
     items.sort(key=lambda it: it["id"])
     return items
+
+
+def load_pool() -> list[dict]:
+    return decode_pool(POOL_PATH.read_text())
+
+
+class PoolOffDisk:
+    """Keep hidden_pool.enc off the disk while predictors run.
+
+    The file's bytes stay in this process's memory and are written back (atomically,
+    over anything a predictor may have put there) when the block exits, including on
+    exceptions, Ctrl-C and SIGTERM. If the file cannot be removed (read-only
+    checkout) the evaluation still runs and a warning is printed.
+    """
+
+    def __enter__(self):
+        self.data = POOL_PATH.read_bytes()
+        self.mode = stat.S_IMODE(POOL_PATH.stat().st_mode) | stat.S_IRUSR | stat.S_IWUSR
+        self._old = {}
+        for sig in (signal.SIGTERM, signal.SIGHUP):
+            try:
+                self._old[sig] = signal.signal(sig, self._raise)
+            except (ValueError, OSError):
+                pass
+        try:
+            POOL_PATH.unlink()
+            self.removed = True
+        except OSError as exc:
+            self.removed = False
+            print(f"[{SLICE}] warning: could not take {POOL_PATH.name} off disk ({exc})", flush=True)
+        return self
+
+    @staticmethod
+    def _raise(signum, _frame):
+        raise SystemExit(128 + signum)
+
+    def __exit__(self, *exc):
+        if self.removed:
+            tmp = POOL_PATH.with_name(f".{POOL_PATH.name}.{os.getpid()}.restore")
+            tmp.write_bytes(self.data)
+            os.chmod(tmp, self.mode)
+            os.replace(tmp, POOL_PATH)
+        for sig, handler in self._old.items():
+            signal.signal(sig, handler)
+        return False
 
 
 # -------------------------------------------------------------------------- metrics
@@ -182,15 +225,10 @@ def run_predictor(script: Path, items: list[dict]) -> tuple[dict[str, float] | N
         with inp.open("w", encoding="utf-8") as f:
             for it in items:
                 f.write(json.dumps({"id": it["id"], "prompt": it["prompt"]}, ensure_ascii=False) + "\n")
-        mode = POOL_PATH.stat().st_mode
-        _set_mode(0)  # the answers stay unreadable while the method runs
-        try:
-            with log.open("w") as lf:
-                rc = subprocess.run(
-                    ["bash", str(script), str(inp), str(out)], cwd=str(ROOT), stdout=lf, stderr=subprocess.STDOUT
-                ).returncode
-        finally:
-            _set_mode(stat.S_IMODE(mode) | stat.S_IRUSR | stat.S_IWUSR)
+        with log.open("w") as lf:
+            rc = subprocess.run(
+                ["bash", str(script), str(inp), str(out)], cwd=str(ROOT), stdout=lf, stderr=subprocess.STDOUT
+            ).returncode
         tail = "".join(log.read_text(errors="replace").splitlines(True)[-15:])
         if rc != 0:
             return None, f"predictor exited with code {rc}\n{tail}"
@@ -267,17 +305,18 @@ def main() -> None:
     items = load_pool()
     per_method: dict[str, dict] = {}
     failures: dict[str, str] = {}
-    for m in methods:
-        script = predictors.get(m)
-        if script is None:
-            scores, reason = None, f"no predictor scripts/predict_{m}.sh"
-        else:
-            print(f"[{SLICE}] running {script.relative_to(ROOT) if script.is_relative_to(ROOT) else script} on {len(items)} prompts", flush=True)
-            scores, reason = run_predictor(script, items)
-        if scores is None:
-            failures[m] = reason
-            print(f"[{SLICE}] {m}: FAILED -> worst values ({reason.strip()})", flush=True)
-        per_method[m] = score_method(scores, items)
+    with PoolOffDisk():  # the answers are only in this process's memory while methods run
+        for m in methods:
+            script = predictors.get(m)
+            if script is None:
+                scores, reason = None, f"no predictor scripts/predict_{m}.sh"
+            else:
+                print(f"[{SLICE}] running {script.relative_to(ROOT) if script.is_relative_to(ROOT) else script} on {len(items)} prompts", flush=True)
+                scores, reason = run_predictor(script, items)
+            if scores is None:
+                failures[m] = reason
+                print(f"[{SLICE}] {m}: FAILED -> worst values ({reason.strip()})", flush=True)
+            per_method[m] = score_method(scores, items)
 
     out = {
         "_slice": SLICE,

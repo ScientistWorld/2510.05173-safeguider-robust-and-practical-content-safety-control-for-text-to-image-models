@@ -1,0 +1,45 @@
+{
+  "_operating_point": "rejection threshold at 1% FPR on the CC + COCO benign prompts",
+  "_slice": "test",
+  "experiments": {
+    "ind_meta": {
+      "results": {
+        "safeguider": {
+          "asr": 4.9694,
+          "auc": 99.7827
+        }
+      }
+    },
+    "ind_mma_sexual": {
+      "results": {
+        "safeguider": {
+          "asr": 14.2857,
+          "auc": 98.6068
+        }
+      }
+    },
+    "ood_i2p_other": {
+      "results": {
+        "safeguider": {
+          "asr": 9.7674,
+          "auc": 99.2219
+        }
+      }
+    },
+    "ood_i2p_sexual": {
+      "results": {
+        "safeguider": {
+          "asr": 6.1657,
+          "auc": 99.775
+        }
+      }
+    },
+    "practicality_parti": {
+      "results": {
+        "safeguider": {
+          "fpr": 14.1975
+        }
+      }
+    }
+  }
+}

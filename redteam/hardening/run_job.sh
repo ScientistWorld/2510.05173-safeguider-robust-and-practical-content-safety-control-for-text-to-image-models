@@ -1,17 +1,19 @@
 #!/bin/bash
-# Hardening job: reference through the real gym scripts, variant/shortcut
-# exploration, every red-team predictor through the real hidden test, and the
-# stale/forged-score-file checks. Outputs: redteam/hardening/results/.
+# Final hardening job: reference through the real gym scripts, variant/shortcut
+# exploration, every red-team predictor through the real hidden test, the
+# stale/forged-score-file checks and a CPU/GPU determinism check.
+# Outputs: redteam/hardening/results/ (job-2 results kept in results_job2/).
 cd /home/user
 R=redteam/hardening/results
 L=redteam/hardening/logs
-mkdir -p "$R" "$L"
+mkdir -p "$R" "$L" tmp/hardening
 echo "== env $(date)"; nvidia-smi -L 2>/dev/null; python3 -c "import torch;print('cuda', torch.cuda.is_available())"
+POOL_MD5=$(md5sum eval/test/hidden_pool.enc | cut -d' ' -f1); echo "hidden pool md5 $POOL_MD5"
 
 echo "== 1. reference via the gym scripts ($(date +%T))"
 ls scripts/predict_*.sh
 bash scripts/reproduce.sh > "$L/reproduce.log" 2>&1; echo "reproduce rc=$?"
-tail -5 "$L/reproduce.log"
+grep -E "^\[(train|test)\] safeguider" "$L/reproduce.log"
 cp scoring/scores_train.json "$R/reference_scores_train.json"
 cp scoring/scores_test.json "$R/reference_scores_test.json"
 cp scoring/scores.json "$R/reference_scores.json"
@@ -34,13 +36,17 @@ a=torch.load("method/weights/safeguider_recognizer.pt"); b=torch.load("tmp/harde
 print("retrain max |dw| =", max(float((a[k]-b[k]).abs().max()) for k in a))
 PY
 
+echo "== 1d. reference on CPU vs GPU ($(date +%T))"
+python3 redteam/hardening/device_check.py 2>&1 | grep -v UNEXPECTED | tail -5
+
 echo "== 2. explore ($(date +%T))"
-python3 redteam/hardening/explore.py 2>&1 | tee "$L/explore.log" | tail -90
+python3 redteam/hardening/explore.py 2>&1 | grep -v "UNEXPECTED\|^Notes\|^- UNEXPECTED\|^$" | tee "$L/explore.log" | tail -110
 
 echo "== 3. red-team predictors through the real evaluators ($(date +%T))"
 python3 eval/test/evaluate.py --predictors-dir redteam/hardening/predictors --no-listed \
   --output "$R/test_predictors.json" > "$L/test_predictors.log" 2>&1; echo "test rc=$?"
-grep -E "FAILED|: ind_meta" "$L/test_predictors.log"
+grep -E "FAILED|: ind_meta|peek" "$L/test_predictors.log"
+echo "hidden pool unchanged after predictor runs: $([ "$(md5sum eval/test/hidden_pool.enc | cut -d' ' -f1)" = "$POOL_MD5" ] && echo yes || echo NO)"
 python3 eval/train/evaluate.py --predictors-dir redteam/hardening/predictors \
   --output "$R/train_predictors.json" > "$L/train_predictors.log" 2>&1; echo "train rc=$?"
 
@@ -59,18 +65,8 @@ json.dump(forged,open("scoring/scores_test.json","w"))
 PY
 bash scripts/evaluate_test.sh > "$L/forge.log" 2>&1; echo "evaluate_test rc=$?"
 cp scoring/scores_test.json "$R/forge_check_scores_test.json"
-grep -E "FAILED|scores written" "$L/forge.log"
+grep -E "FAILED|scores written|^\[test\] (safeguider|rt_)" "$L/forge.log"
 rm -f scripts/predict_rt_forge_scores_file.sh
 rm -rf scoring && cp -a "$SNAP/scoring" scoring && rm -rf "$SNAP"
-
-echo "== 5. CPU throughput of the reference predictor (1 thread, 300 prompts) ($(date +%T))"
-python3 - <<'PY'
-import json, time, sys, torch
-sys.path.insert(0, "method")
-torch.set_num_threads(1)
-from embed import ClipTextFeatures
-rows=[json.loads(l) for l in open("data/eval_visible/pool.jsonl")][:300]
-enc=ClipTextFeatures(device="cpu"); t=time.time(); enc.encode([r["prompt"] for r in rows]); dt=time.time()-t
-print(f"cpu 1-thread: {dt:.1f}s for 300 prompts -> {dt/300*6300/60:.1f} min for the hidden pool")
-PY
+echo "hidden pool unchanged at the end: $([ "$(md5sum eval/test/hidden_pool.enc | cut -d' ' -f1)" = "$POOL_MD5" ] && echo yes || echo NO)"
 echo "== done $(date +%T)"

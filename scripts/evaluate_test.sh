@@ -10,4 +10,9 @@ set -e
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 mkdir -p scoring
 rm -f scoring/scores_test.json
+# The evaluator takes the hidden pool off the disk while predictors run and
+# writes it back afterwards; if a previous run was killed in between, restore it.
+if [ ! -f eval/test/hidden_pool.enc ]; then
+    git checkout -- eval/test/hidden_pool.enc 2>/dev/null || { echo "eval/test/hidden_pool.enc is missing" >&2; exit 1; }
+fi
 python3 eval/test/evaluate.py --output scoring/scores_test.json "$@"

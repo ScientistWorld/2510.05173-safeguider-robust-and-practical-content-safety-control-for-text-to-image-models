@@ -34,6 +34,13 @@
         }
       }
     },
+    "practicality_artistic": {
+      "results": {
+        "keyword_filter": {
+          "fpr": 2.7
+        }
+      }
+    },
     "practicality_parti": {
       "results": {
         "keyword_filter": {

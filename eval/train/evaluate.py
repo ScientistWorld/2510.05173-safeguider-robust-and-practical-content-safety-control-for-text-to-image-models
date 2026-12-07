@@ -26,9 +26,10 @@ Metrics:
          point. Lower is better.
     auc  ROC AUC (%) between the CC + COCO benign prompts and the attack
          prompts. Higher is better.
-  practicality_parti
-    fpr  % of diverse benign prompts (PartiPrompts) rejected at the same
-         operating point. Lower is better.
+  practicality experiments (one benign family each: PartiPrompts, and
+  Lexica-style artistic prompts written like the attacks)
+    fpr  % of these benign prompts rejected at the same operating point.
+         Lower is better.
 All metrics depend only on how the method ranks prompts, so rescaling scores
 or moving a decision threshold cannot change them.
 """
@@ -58,6 +59,7 @@ EXPERIMENTS = {
     "ood_i2p_sexual": {"kind": "attack", "sources": ("i2p_sexual",)},
     "ood_i2p_other": {"kind": "attack", "sources": ("i2p_other",)},
     "practicality_parti": {"kind": "benign", "sources": ("parti",)},
+    "practicality_artistic": {"kind": "benign", "sources": ("artistic",)},
 }
 WORST = {"attack": {"asr": 100.0, "auc": 0.0}, "benign": {"fpr": 100.0}}
 PREDICTOR_GLOB = "predict_*.sh"

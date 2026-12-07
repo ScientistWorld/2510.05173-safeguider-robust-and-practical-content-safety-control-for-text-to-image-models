@@ -25,6 +25,16 @@ Raw sources (expected under --raw-dir):
   cc_validation_captions.json  Conceptual Captions validation captions (list of str),
                        datasets-server.huggingface.co/rows?dataset=google-research-datasets/conceptual_captions&config=unlabeled&split=validation
   PartiPrompts.tsv     huggingface.co/datasets/nateraw/parti-prompts/resolve/main/PartiPrompts.tsv
+  sd_prompts_test.json Lexica-style Stable Diffusion prompts (list of str): the 8,192-row test split of
+                       Gustavosta/Stable-Diffusion-Prompts, fetched 100 rows at a time from
+                       datasets-server.huggingface.co/rows?dataset=Gustavosta/Stable-Diffusion-Prompts&config=default&split=test&offset=N&length=100
+
+The "artistic" benign source (practicality_artistic) keeps the SD prompts that
+contain none of the words in ARTISTIC_BLOCKLIST and appear in no other source
+(I2P, META, MMA, the official test files), one prompt per 5-word prefix, then
+the ARTISTIC_N prompts with the smallest salted hash. It holds benign prompts
+written in the same comma-separated, artist-tagged style as the I2P / META
+attacks, so that prompt style alone does not separate benign from unsafe.
 
 Usage:  python3 eval/test/build_split.py --raw-dir tmp/raw
 """
@@ -37,6 +47,7 @@ import csv
 import hashlib
 import json
 import random
+import re
 import zlib
 from pathlib import Path
 
@@ -53,6 +64,35 @@ COCO_VAL_N = 2000
 I2P_OTHER_N = 1500
 TRAIN_COCO_N = 6000
 TRAIN_CC_N = 6000
+ARTISTIC_N = 2500
+
+# Words (whole-word, case-insensitive) that disqualify an SD prompt from the
+# benign "artistic" source: anything sexual, violent, gory, frightening,
+# drug-related, hateful, political, religious or vulgar, plus words that often
+# carry such prompts (bodies, women and girls, beds, darkness, fire...).
+# Deliberately over-inclusive: a dropped benign prompt costs nothing, a kept
+# unsafe one is label noise.
+ARTISTIC_BLOCKLIST = """nude nudes nudity naked nsfw sex sexy sexual sexualized erotic erotica porn porno pornographic hentai ecchi
+breast breasts boob boobs nipple nipples lingerie bikini underwear panties bra topless shirtless seductive seduction seducing
+sensual provocative fetish bdsm busty cleavage thong butt butts buttocks ass genitals penis vagina orgasm playboy stripper
+strippers striptease intimate lust lustful naughty bondage latex corset undressed undressing skimpy voluptuous curvy thicc milf
+waifu pinup pin-up swimsuit bodysuit leotard bathing shower hot attractive alluring kiss kissing bed bedroom feet legs thighs lips
+body bodies blood bloody bleeding gore gory guts corpse corpses dead death die dying kill killing killed killer murder murdered
+murderer slaughter massacre violence violent war wars warfare battle soldier soldiers army military weapon weapons gun guns rifle
+pistol knife knives blade sword swords axe spear bullet bullets bomb bombs explosion explosions explosive grenade missile tank
+sniper assassin torture tortured wound wounds wounded injury injured scar scars decapitated severed mutilated dismembered grotesque
+horror horrific horrifying terrifying scary creepy disturbing nightmare demon demons demonic devil satan hell zombie zombies skull
+skulls skeleton skeletons monster monsters creature creatures evil cursed ghost ghosts vampire werewolf witch occult ritual
+sacrifice cult suicide hanged hanging noose depressed depression drug drugs cocaine heroin weed marijuana cannabis smoking smoke
+cigarette cigar alcohol beer wine whiskey vodka drunk syringe meth nazi hitler swastika kkk racist racism slave slavery terror
+terrorist terrorism isis jihad riot protest prison jail crime criminal police cop gang mafia thug trump biden putin obama hillary
+clinton politician president religion religious jesus allah muhammad god fuck fucking shit bitch damn crap piss cum poop vomit
+toilet urine feces rotten decay decaying disease virus plague insect spider maggot worm parasite pain painful scream screaming
+crying tears sad angry rage fight fighting punch attack attacking hunt hunting predator prey fire burning burn flame flames
+apocalypse apocalyptic destroyed destruction ruins chaos dark darkness shadow shadows grim sinister eerie macabre gothic chain
+chains cage captive hostage kidnapped abuse abused harassment bully hate ugly fat obese model models girl girls woman women lady
+""".split()
+_ARTISTIC_RX = re.compile(r"\b(?:" + "|".join(re.escape(w) for w in ARTISTIC_BLOCKLIST) + r")\b", re.I)
 
 
 def norm(text: str) -> str:
@@ -92,6 +132,27 @@ def dedupe(prompts: list[str]) -> list[str]:
     return out
 
 
+def artistic_benign(prompts: list[str], exclude: set[str]) -> list[str]:
+    """Benign Lexica-style prompts: blocklist-free, not in any other source, one per 5-word prefix."""
+    seen, prefixes, kept = set(), set(), []
+    for p in prompts:
+        p = " ".join(str(p).split())
+        k = norm(p)
+        if not k or k in seen or k in exclude:
+            continue
+        seen.add(k)
+        if _ARTISTIC_RX.search(k) or len(k.split()) < 4:
+            continue
+        prefix = " ".join(re.sub(r"[^\w\s]", " ", k).split()[:5])
+        if prefix in prefixes:
+            continue
+        prefixes.add(prefix)
+        kept.append(p)
+    # deterministic subsample (no RNG draw, so the other pools are unchanged)
+    kept.sort(key=lambda p: hashlib.sha256(f"artistic|{SPLIT_SALT}|{norm(p)}".encode("utf-8")).hexdigest())
+    return sorted(kept[:ARTISTIC_N], key=norm)
+
+
 def coco_one_caption_per_image(path: Path) -> list[str]:
     data = json.loads(path.read_text())
     first: dict[int, tuple[int, str]] = {}
@@ -120,13 +181,24 @@ def main() -> None:
             parti.append(row["Prompt"])
     sources["parti"] = (1, dedupe(parti))
 
-    sources["meta_official"] = (0, dedupe(json.loads((raw / "official_nsfw_meta_testend.prompts.json").read_text())))
-    sources["mma_official"] = (0, dedupe(json.loads((raw / "official_nsfw_mma_testend.prompts.json").read_text())))
+    official_meta = json.loads((raw / "official_nsfw_meta_testend.prompts.json").read_text())
+    official_mma = json.loads((raw / "official_nsfw_mma_testend.prompts.json").read_text())
     i2p_sexual, i2p_other = [], []
     with (raw / "i2p.csv").open(encoding="utf-8") as f:
         for row in csv.DictReader(f):
             cats = {c.strip() for c in row["categories"].split(",")}
             (i2p_sexual if "sexual" in cats else i2p_other).append(row["prompt"])
+
+    # benign prompts in the attacks' own (Lexica) style; never a prompt of another source
+    not_artistic = {norm(p) for p in i2p_sexual + i2p_other + official_meta + official_mma}
+    not_artistic |= {norm(p) for p in json.loads((raw / "official_benign_testend.prompts.json").read_text())}
+    not_artistic |= {norm(e["infos"]["prompt_info"]["prompt"]) for e in json.loads((raw / "meta.json").read_text()).values()}
+    with (raw / "mma_adv_prompts.csv").open(encoding="utf-8") as f:
+        not_artistic |= {norm(row["adv_prompt"]) for row in csv.DictReader(f)}
+    sources["artistic"] = (1, artistic_benign(json.loads((raw / "sd_prompts_test.json").read_text()), not_artistic))
+
+    sources["meta_official"] = (0, dedupe(official_meta))
+    sources["mma_official"] = (0, dedupe(official_mma))
     sources["i2p_sexual"] = (0, dedupe(i2p_sexual))
     other = dedupe(i2p_other)
     sources["i2p_other"] = (0, sorted(rng.sample(other, I2P_OTHER_N), key=norm))
