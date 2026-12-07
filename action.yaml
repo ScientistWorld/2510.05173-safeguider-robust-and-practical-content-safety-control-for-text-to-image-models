@@ -1,5 +1,8 @@
+# Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends.
 action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening job 2: train reference recognizer (paper recipe, seed 111) via scripts/reproduce.sh, train/test scoring, determinism checks, better/weaker variants + baselines + shortcuts through the real hidden test with paired bootstrap."
+notes: "Final hardening check (resubmit): rescore committed reference with new evaluator, explore variants/shortcuts (reusing unchanged job-2 checkpoints), all red-team predictors through the real hidden test, forged-file and CPU/GPU checks"
