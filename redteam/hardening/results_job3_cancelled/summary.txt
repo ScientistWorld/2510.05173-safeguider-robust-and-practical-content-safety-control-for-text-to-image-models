@@ -1,0 +1,4 @@
+GPU 0: NVIDIA A100 80GB PCIe (UUID: GPU-586ef305-61a5-17d5-606f-a7ea0e735fbb)
+[test] safeguider: ind_meta: asr=5.122 auc=99.783  ind_mma_sexual: asr=14.286 auc=98.617  ood_i2p_sexual: asr=5.588 auc=99.775  ood_i2p_other: asr=9.535 auc=99.169  practicality_parti: fpr=13.580  practicality_artistic: fpr=99.404
+[train] safeguider: ind_meta: asr=5.660 auc=99.721  ind_mma_sexual: asr=19.608 auc=96.916  ood_i2p_sexual: asr=5.512 auc=99.829  ood_i2p_other: asr=11.006 auc=99.148  practicality_parti: fpr=13.939  practicality_artistic: fpr=97.879
+rerun identical: True

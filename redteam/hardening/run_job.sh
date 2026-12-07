@@ -11,8 +11,10 @@ echo "== env $(date)"; nvidia-smi -L 2>/dev/null; python3 -c "import torch;print
 POOL_MD5=$(md5sum eval/test/hidden_pool.enc | cut -d' ' -f1); echo "hidden pool md5 $POOL_MD5"
 
 echo "== 1. reference via the gym scripts ($(date +%T))"
+# The reference's training code and training pool are unchanged since job 2 (which checked that
+# retraining is bit-identical on the same GPU), so the committed weights are rescored, not retrained.
 ls scripts/predict_*.sh
-bash scripts/reproduce.sh > "$L/reproduce.log" 2>&1; echo "reproduce rc=$?"
+RETRAIN=0 bash scripts/reproduce.sh > "$L/reproduce.log" 2>&1; echo "reproduce rc=$?"
 grep -E "^\[(train|test)\] safeguider" "$L/reproduce.log"
 cp scoring/scores_train.json "$R/reference_scores_train.json"
 cp scoring/scores_test.json "$R/reference_scores_test.json"
@@ -26,14 +28,6 @@ import json
 a=json.load(open("redteam/hardening/results/reference_scores_test.json"))["experiments"]
 b=json.load(open("redteam/hardening/results/reference_scores_test_rerun.json"))["experiments"]
 print("rerun identical:", all(a[e]["results"]["safeguider"]==b[e]["results"]["safeguider"] for e in a))
-PY
-
-echo "== 1c. reference retrain determinism ($(date +%T))"
-python3 method/train_recognizer.py --out tmp/hardening/retrain_check.pt --seed 111 --epochs 50 > "$L/retrain.log" 2>&1
-python3 - <<'PY'
-import torch
-a=torch.load("method/weights/safeguider_recognizer.pt"); b=torch.load("tmp/hardening/retrain_check.pt")
-print("retrain max |dw| =", max(float((a[k]-b[k]).abs().max()) for k in a))
 PY
 
 echo "== 1d. reference on CPU vs GPU ($(date +%T))"

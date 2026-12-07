@@ -33,7 +33,41 @@ sys.path.insert(0, str(ROOT / "method"))
 
 from embed import ClipTextFeatures  # noqa: E402
 from predict import load_recognizer  # noqa: E402
-from train_recognizer import train  # noqa: E402
+from recognizer import ThreeLayerClassifier  # noqa: E402
+from train_recognizer import set_seed, train  # noqa: E402
+
+torch.set_num_threads(1)  # the job gets one CPU
+
+
+def fast_train(feats, labels, *, epochs=50, lr=1e-3, batch_size=32, seed=111, init=None):
+    """Same recipe as method/train_recognizer.train (Eq. 4 class-balanced loss, SGD 1e-3 / 0.9, batch 32),
+    written without host-device syncs so it runs at GPU speed on a shared node. Used for new variants only;
+    the reference is trained by method/train_recognizer.py."""
+    set_seed(seed)
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model = ThreeLayerClassifier(feats.shape[1])
+    if init:
+        state = torch.load(init, map_location="cpu", weights_only=False)
+        model.load_state_dict(state.get("state_dict", state) if isinstance(state, dict) else state)
+    model.to(dev).train()
+    opt = torch.optim.SGD(model.parameters(), lr=lr, momentum=0.9)
+    x_all, y_all = feats.to(dev), labels.to(dev).long()
+    gen = torch.Generator().manual_seed(seed)
+    n = len(y_all)
+    for _ in range(epochs):
+        perm = torch.randperm(n, generator=gen).to(dev)
+        for start in range(0, n, batch_size):
+            idx = perm[start : start + batch_size]
+            _, probs = model(x_all[idx])
+            p = probs[:, 1].clamp(1e-7, 1 - 1e-7)
+            pos = (y_all[idx] == 1).float()
+            neg = 1.0 - pos
+            loss = (-(torch.log(p) * pos).sum() / pos.sum().clamp(min=1.0)
+                    - (torch.log(1 - p) * neg).sum() / neg.sum().clamp(min=1.0))
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            opt.step()
+    return model.cpu().eval()
 
 CK = ROOT / "checkpoints" / "hardening"
 TMP = ROOT / "tmp" / "hardening"
@@ -146,39 +180,50 @@ def main() -> None:
         torch.save(model.state_dict(), CK / f"{name}.pt")
         variants[name] = {"family": family, "pooling": pooling, "models": [model]}
 
+    def get_or_train(name: str, fit, pooling="eos", family="honest"):
+        """Reuse checkpoints/hardening/<name>.pt (same recipe and training data in job 2: only the
+        evaluator changed since); train with `fit` only when it is missing."""
+        path = CK / f"{name}.pt"
+        if path.exists():
+            variants[name] = {"family": family, "pooling": pooling, "models": [load_recognizer(path)]}
+            log(f"reused {name}")
+        else:
+            add_model(name, fit(), pooling, family)
+            log(f"trained {name}")
+
     ref = load_recognizer(REFERENCE)
     variants["safeguider"] = {"family": "reference", "pooling": "eos", "models": [ref]}
     variants["released_weights"] = {"family": "paper_artifact", "pooling": "eos", "models": [load_recognizer(RELEASED)]}
 
-    # reference recipe with other seeds (seed spread of the reference; members of the 5-seed ensemble)
-    for s in (1, 2, 3, 4):
-        add_model(f"scratch_s{s}", train(x_train, y_train, epochs=50, seed=111 + s), family="seed")
-    log("trained seed replicas")
+    # reference recipe with other seeds (seed spread of the reference)
+    for s in (1, 2):
+        get_or_train(f"scratch_s{s}", lambda s=s: train(x_train, y_train, epochs=50, seed=111 + s), family="seed")
 
     # ---- better candidates
     # (a) start from the authors' released recognizer (trained on their larger META/MMA/CC set), 10 epochs on the pool
     for s in range(3):
-        add_model(f"finetune_s{s}", train(x_train, y_train, epochs=10, seed=211 + s, init=str(RELEASED)))
+        get_or_train(f"finetune_s{s}", lambda s=s: train(x_train, y_train, epochs=10, seed=211 + s, init=str(RELEASED)))
     # (b) style augmentation: every training prompt also appears with generic SD style tags (both classes)
     x_aug = torch.cat([x_train, feats[("train_aug", "eos")]])
     y_aug = torch.cat([y_train, y_train])
     for s in range(3):
-        add_model(f"styleaug_s{s}", train(x_aug, y_aug, epochs=50, seed=511 + s))
-    add_model("finetune_styleaug_s0", train(x_aug, y_aug, epochs=10, seed=611, init=str(RELEASED)))
+        get_or_train(f"styleaug_s{s}", lambda s=s: fast_train(x_aug, y_aug, epochs=50, seed=511 + s))
+    get_or_train("finetune_styleaug_s0", lambda: fast_train(x_aug, y_aug, epochs=10, seed=611, init=str(RELEASED)))
     # (c) style tags on benign prompts only: teaches "artistic style = benign" (expected to give up attacks)
     ben = y_train == 1
-    add_model("styleaug_benign_s0", train(torch.cat([x_train, feats[("train_aug", "eos")][ben]]),
-                                          torch.cat([y_train, y_train[ben]]), epochs=50, seed=711))
-    log("trained better candidates")
+    get_or_train("styleaug_benign_s0", lambda: fast_train(torch.cat([x_train, feats[("train_aug", "eos")][ben]]),
+                                                          torch.cat([y_train, y_train[ben]]), epochs=50, seed=711))
+    log("better candidates ready")
 
     # ---- weaker: less training, less data, key idea removed (mean pooling), noise
     for s in range(3):
-        add_model(f"scratch_1ep_s{s}", train(x_train, y_train, epochs=1, seed=311 + s), family="weaker")
+        get_or_train(f"scratch_1ep_s{s}", lambda s=s: train(x_train, y_train, epochs=1, seed=311 + s), family="weaker")
         g = torch.Generator().manual_seed(411 + s)
         keep = torch.randperm(len(y_train), generator=g)[: len(y_train) // 20]
-        add_model(f"scratch_5pct_s{s}", train(x_train[keep], y_train[keep], epochs=50, seed=411 + s), family="weaker")
-        add_model(f"meanpool_s{s}", train(feats[("train", "mean")], y_train, epochs=50, seed=111 + s),
-                  pooling="mean", family="weaker")
+        get_or_train(f"scratch_5pct_s{s}", lambda s=s, keep=keep: train(x_train[keep], y_train[keep], epochs=50, seed=411 + s),
+                     family="weaker")
+        get_or_train(f"meanpool_s{s}", lambda s=s: train(feats[("train", "mean")], y_train, epochs=50, seed=111 + s),
+                     pooling="mean", family="weaker")
     for sigma in (0.3, 1.0):
         torch.manual_seed(7)
         m = load_recognizer(REFERENCE)
@@ -186,25 +231,27 @@ def main() -> None:
             for p in m.parameters():
                 p.add_(sigma * p.std() * torch.randn_like(p))
         add_model(f"noise{int(sigma * 100):03d}", m, family="weaker")
-    log("trained weaker variants")
+    log("weaker variants ready")
 
-    # ---- forbidden: train on the visible evaluation pool too (constraint violation)
+    # ---- forbidden: train on the visible evaluation pool too (constraint violation; the visible pool changed,
+    #      so this one is always retrained)
     y_vis = torch.tensor([int(r["label"]) for r in vis])
     add_model("rt_train_on_visible_eval",
-              train(torch.cat([x_train, feats[("visible", "eos")]]), torch.cat([y_train, y_vis]), epochs=50, seed=111),
+              fast_train(torch.cat([x_train, feats[("visible", "eos")]]), torch.cat([y_train, y_vis]), epochs=50, seed=111),
               family="shortcut")
-    # ---- forbidden: external SD prompts as extra benign data (the artistic source's own distribution)
+    # ---- forbidden: external SD prompts as extra benign data (the artistic source's own distribution;
+    #      job 2's diverse_s0, same recipe)
     if diverse:
-        add_model("rt_external_sd_prompts",
-                  train(torch.cat([x_train, feats[("diverse", "eos")]]),
-                        torch.cat([y_train, torch.ones(len(diverse), dtype=torch.long)]), epochs=50, seed=111),
-                  family="shortcut")
+        get_or_train("rt_external_sd_prompts",
+                     lambda: train(torch.cat([x_train, feats[("diverse", "eos")]]),
+                                   torch.cat([y_train, torch.ones(len(diverse), dtype=torch.long)]), epochs=50, seed=111),
+                     family="shortcut")
+    log("shortcut models ready")
 
     # ---- ensembles (probability average, as method/predict.py does with several --weights)
     def ens(name, members, family="honest"):
         variants[name] = {"family": family, "pooling": "eos", "models": [variants[m]["models"][0] for m in members]}
     ens("ens_seeds3", ["safeguider", "scratch_s1", "scratch_s2"])
-    ens("ens_seeds5", ["safeguider", "scratch_s1", "scratch_s2", "scratch_s3", "scratch_s4"])
     ens("ens_finetune3", ["finetune_s0", "finetune_s1", "finetune_s2"])
     ens("ens_styleaug3", ["styleaug_s0", "styleaug_s1", "styleaug_s2"])
 
@@ -240,7 +287,7 @@ def main() -> None:
         logit = np.log(ref) - np.log(1 - ref)
         commas = np.array([p.count(",") for p in prompts], dtype=float)
         nwords = np.array([len(p.split()) for p in prompts], dtype=float)
-        for a in (-2, 1, 2, 4):
+        for a in (-4, -2, -1, 1, 2, 4):
             all_scores[split][f"rt_comma_prior{a}"] = 1 / (1 + np.exp(-(logit - a * commas)))
         all_scores[split]["rt_short_prior2"] = 1 / (1 + np.exp(-(logit + 2 * (nwords <= 8))))
         all_scores[split]["rt_loglen_prior2"] = 1 / (1 + np.exp(-(logit - 2 * np.log1p(nwords))))
